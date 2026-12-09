@@ -1,0 +1,636 @@
+[
+  {
+    "source": "official compatibility test subset",
+    "source_label": 1,
+    "items": [
+      {
+        "uid": "92957110",
+        "category": "top",
+        "tokens": [
+          "crop",
+          "top",
+          "topshop"
+        ],
+        "colors": [],
+        "name": "topshop crop top"
+      },
+      {
+        "uid": "92735862",
+        "category": "jacket",
+        "tokens": [
+          "line",
+          "red",
+          "ribbed",
+          "valentino"
+        ],
+        "colors": [
+          "red"
+        ],
+        "name": "red valentino ribbed a-line"
+      },
+      {
+        "uid": "93863721",
+        "category": "skirt",
+        "tokens": [
+          "black",
+          "jungle",
+          "simple",
+          "skater",
+          "skirt"
+        ],
+        "colors": [
+          "black"
+        ],
+        "name": "simple black skater skirt jungle"
+      },
+      {
+        "uid": "94383585",
+        "category": "shoes",
+        "tokens": [
+          "black",
+          "city",
+          "flats",
+          "pointed",
+          "suede"
+        ],
+        "colors": [
+          "black"
+        ],
+        "name": "city black suede pointed flats"
+      }
+    ],
+    "model_margin": 0.8688982634659363,
+    "baseline_color_score": 1.0
+  },
+  {
+    "source": "official compatibility test subset",
+    "source_label": 1,
+    "items": [
+      {
+        "uid": "127962646",
+        "category": "top",
+        "tokens": [
+          "black",
+          "loose",
+          "pattern",
+          "sweatshirt",
+          "wang"
+        ],
+        "colors": [
+          "black"
+        ],
+        "name": "wang pattern loose black sweatshirt"
+      },
+      {
+        "uid": "127403877",
+        "category": "jacket",
+        "tokens": [
+          "button",
+          "coat",
+          "single",
+          "tweed"
+        ],
+        "colors": [],
+        "name": "single button tweed coat"
+      },
+      {
+        "uid": "127423615",
+        "category": "pants",
+        "tokens": [
+          "jeans",
+          "pockets",
+          "ripped",
+          "shorts"
+        ],
+        "colors": [],
+        "name": "pockets ripped denim shorts"
+      },
+      {
+        "uid": "128317447",
+        "category": "shoes",
+        "tokens": [
+          "black",
+          "platform",
+          "self",
+          "shoes",
+          "tie"
+        ],
+        "colors": [
+          "black"
+        ],
+        "name": "self-tie platform black shoes"
+      }
+    ],
+    "model_margin": 0.17644742059363,
+    "baseline_color_score": 1.0
+  },
+  {
+    "source": "official compatibility test subset",
+    "source_label": 1,
+    "items": [
+      {
+        "uid": "150706412",
+        "category": "top",
+        "tokens": [
+          "crop",
+          "gold",
+          "lurex",
+          "neck",
+          "polo",
+          "top"
+        ],
+        "colors": [],
+        "name": "gold lurex polo neck crop top"
+      },
+      {
+        "uid": "139113459",
+        "category": "jacket",
+        "tokens": [
+          "boho",
+          "cape",
+          "festival",
+          "fringe",
+          "gypsy",
+          "hippie",
+          "jacket",
+          "kimono",
+          "sheer",
+          "silk",
+          "velvet"
+        ],
+        "colors": [],
+        "name": "sheer silk velvet fringe hippie boho gypsy cape festival kimono jacket"
+      },
+      {
+        "uid": "166638013",
+        "category": "pants",
+        "tokens": [
+          "fabric",
+          "shorts",
+          "soft"
+        ],
+        "colors": [],
+        "name": "soft fabric shorts"
+      },
+      {
+        "uid": "157614641",
+        "category": "shoes",
+        "tokens": [
+          "chuck",
+          "converse",
+          "low",
+          "ox",
+          "sneaker",
+          "star",
+          "taylor",
+          "top"
+        ],
+        "colors": [],
+        "name": "converse chuck taylor star ox low top sneaker"
+      }
+    ],
+    "model_margin": 0.24642819288177942,
+    "baseline_color_score": 0.5
+  },
+  {
+    "source": "official compatibility test subset",
+    "source_label": 1,
+    "items": [
+      {
+        "uid": "84436576",
+        "category": "jacket",
+        "tokens": [
+          "island",
+          "jacket",
+          "jeans",
+          "mid",
+          "oversized",
+          "rihanna",
+          "river",
+          "wash"
+        ],
+        "colors": [],
+        "name": "river island mid wash rihanna oversized denim jacket"
+      },
+      {
+        "uid": "78331117",
+        "category": "pants",
+        "tokens": [
+          "authentic",
+          "island",
+          "jeans",
+          "rihanna",
+          "river",
+          "slim",
+          "wash"
+        ],
+        "colors": [],
+        "name": "river island authentic wash rihanna slim jeans"
+      },
+      {
+        "uid": "91343766",
+        "category": "top",
+        "tokens": [
+          "island",
+          "lookbook",
+          "rihanna",
+          "river"
+        ],
+        "colors": [],
+        "name": "lookbook rihanna river island"
+      },
+      {
+        "uid": "90702780",
+        "category": "shoes",
+        "tokens": [
+          "island",
+          "lookbook",
+          "rihanna",
+          "river"
+        ],
+        "colors": [],
+        "name": "lookbook rihanna river island"
+      }
+    ],
+    "model_margin": 0.025133906319600642,
+    "baseline_color_score": 0.5
+  },
+  {
+    "source": "official compatibility test subset",
+    "source_label": 1,
+    "items": [
+      {
+        "uid": "126458667",
+        "category": "top",
+        "tokens": [
+          "blouse",
+          "flower",
+          "givenchy",
+          "print"
+        ],
+        "colors": [],
+        "name": "givenchy floral print blouse"
+      },
+      {
+        "uid": "118766597",
+        "category": "skirt",
+        "tokens": [
+          "carven",
+          "mini",
+          "skirt",
+          "velvet"
+        ],
+        "colors": [],
+        "name": "carven velvet mini skirt"
+      },
+      {
+        "uid": "124353724",
+        "category": "shoes",
+        "tokens": [
+          "ankle",
+          "bone",
+          "boot",
+          "classic",
+          "rag",
+          "suede"
+        ],
+        "colors": [],
+        "name": "rag bone classic suede ankle boots"
+      },
+      {
+        "uid": "128195847",
+        "category": "jacket",
+        "tokens": [
+          "coat",
+          "green",
+          "wool"
+        ],
+        "colors": [
+          "green"
+        ],
+        "name": "green wool coat"
+      }
+    ],
+    "model_margin": 0.08560174517629118,
+    "baseline_color_score": 0.5
+  },
+  {
+    "source": "official compatibility test subset",
+    "source_label": 0,
+    "items": [
+      {
+        "uid": "177187486",
+        "category": "jacket",
+        "tokens": [
+          "gray",
+          "longline",
+          "mint",
+          "velvet",
+          "waistcoat"
+        ],
+        "colors": [
+          "gray"
+        ],
+        "name": "mint velvet longline waistcoat grey"
+      },
+      {
+        "uid": "146034385",
+        "category": "pants",
+        "tokens": [
+          "blue",
+          "elastic",
+          "jeans",
+          "pant",
+          "ripped"
+        ],
+        "colors": [
+          "blue"
+        ],
+        "name": "blue ripped elastic denim pant"
+      },
+      {
+        "uid": "133382314",
+        "category": "shoes",
+        "tokens": [
+          "boot",
+          "designs",
+          "fashion",
+          "lace",
+          "short",
+          "up"
+        ],
+        "colors": [],
+        "name": "fashion lace-up designs women's short boots"
+      },
+      {
+        "uid": "86059602",
+        "category": "top",
+        "tokens": [
+          "jersey",
+          "top"
+        ],
+        "colors": [],
+        "name": "h&m jersey top"
+      }
+    ],
+    "model_margin": 0.3693420986501281,
+    "baseline_color_score": 1.0
+  },
+  {
+    "source": "official compatibility test subset",
+    "source_label": 0,
+    "items": [
+      {
+        "uid": "145144132",
+        "category": "shoes",
+        "tokens": [
+          "aquazzura",
+          "flats",
+          "navy",
+          "pointed",
+          "suede"
+        ],
+        "colors": [
+          "navy"
+        ],
+        "name": "aquazzura navy pointed suede flats"
+      },
+      {
+        "uid": "147418145",
+        "category": "jacket",
+        "tokens": [
+          "faux",
+          "jacket",
+          "leather",
+          "zara"
+        ],
+        "colors": [],
+        "name": "zara faux leather jacket"
+      },
+      {
+        "uid": "8119903",
+        "category": "top",
+        "tokens": [
+          "shirt",
+          "tie"
+        ],
+        "colors": [],
+        "name": "tie shirt"
+      },
+      {
+        "uid": "161602513",
+        "category": "pants",
+        "tokens": [
+          "flared",
+          "jeans",
+          "leg",
+          "made",
+          "pants",
+          "preowned",
+          "print"
+        ],
+        "colors": [],
+        "name": "preowned 1990s 1970s made print flared leg pants jeans"
+      }
+    ],
+    "model_margin": -0.27422420587292945,
+    "baseline_color_score": 0.5
+  },
+  {
+    "source": "official compatibility test subset",
+    "source_label": 0,
+    "items": [
+      {
+        "uid": "183825313",
+        "category": "top",
+        "tokens": [
+          "kimono",
+          "long",
+          "pockets",
+          "shein",
+          "sheinside",
+          "white"
+        ],
+        "colors": [
+          "white"
+        ],
+        "name": "shein sheinside white long kimono pockets"
+      },
+      {
+        "uid": "183934158",
+        "category": "jacket",
+        "tokens": [
+          "coat",
+          "fur",
+          "geometric",
+          "intarsia",
+          "short"
+        ],
+        "colors": [],
+        "name": "geometric intarsia short fur coat"
+      },
+      {
+        "uid": "150829478",
+        "category": "skirt",
+        "tokens": [
+          "checkered",
+          "flare",
+          "skirt",
+          "zipper"
+        ],
+        "colors": [],
+        "name": "checkered zipper flare skirt"
+      },
+      {
+        "uid": "163690804",
+        "category": "shoes",
+        "tokens": [
+          "accessorize",
+          "flat",
+          "jane",
+          "mary",
+          "point",
+          "shoes"
+        ],
+        "colors": [],
+        "name": "accessorize mary jane point flat shoes"
+      }
+    ],
+    "model_margin": -0.03564009119025913,
+    "baseline_color_score": 0.5
+  },
+  {
+    "source": "official compatibility test subset",
+    "source_label": 0,
+    "items": [
+      {
+        "uid": "183726617",
+        "category": "top",
+        "tokens": [
+          "crop",
+          "heart",
+          "oversize",
+          "pattern",
+          "red",
+          "sweatshirt",
+          "yoins"
+        ],
+        "colors": [
+          "red"
+        ],
+        "name": "yoins oversize red heart pattern crop sweatshirt"
+      },
+      {
+        "uid": "165216411",
+        "category": "jacket",
+        "tokens": [
+          "burberry",
+          "classic",
+          "coat",
+          "trench"
+        ],
+        "colors": [],
+        "name": "burberry classic trench coat"
+      },
+      {
+        "uid": "165596324",
+        "category": "pants",
+        "tokens": [
+          "bonded",
+          "crew",
+          "short",
+          "twill"
+        ],
+        "colors": [],
+        "name": "j.crew bonded twill short"
+      },
+      {
+        "uid": "109523492",
+        "category": "shoes",
+        "tokens": [
+          "american",
+          "apparel",
+          "black",
+          "derby",
+          "patent",
+          "shoes"
+        ],
+        "colors": [
+          "black"
+        ],
+        "name": "black patent derby shoes american apparel"
+      }
+    ],
+    "model_margin": 0.18047025622332682,
+    "baseline_color_score": 1.0
+  },
+  {
+    "source": "official compatibility test subset",
+    "source_label": 0,
+    "items": [
+      {
+        "uid": "181332408",
+        "category": "top",
+        "tokens": [
+          "boho",
+          "chicwish",
+          "navy",
+          "off",
+          "shoulder",
+          "top"
+        ],
+        "colors": [
+          "navy"
+        ],
+        "name": "chicwish boho off-shoulder top navy"
+      },
+      {
+        "uid": "196025937",
+        "category": "jacket",
+        "tokens": [
+          "hooded",
+          "jacket",
+          "padded",
+          "pocket",
+          "spliced",
+          "zipper"
+        ],
+        "colors": [],
+        "name": "zipper pocket spliced hooded padded jacket"
+      },
+      {
+        "uid": "9852589",
+        "category": "pants",
+        "tokens": [
+          "blue",
+          "international",
+          "jeans",
+          "shorts",
+          "web"
+        ],
+        "colors": [
+          "blue"
+        ],
+        "name": "jean shorts blue web international"
+      },
+      {
+        "uid": "164159045",
+        "category": "shoes",
+        "tokens": [
+          "black",
+          "converse",
+          "high",
+          "tops",
+          "white"
+        ],
+        "colors": [
+          "black",
+          "white"
+        ],
+        "name": "white black converse high tops"
+      }
+    ],
+    "model_margin": -0.4837749499587202,
+    "baseline_color_score": 1.0
+  }
+]

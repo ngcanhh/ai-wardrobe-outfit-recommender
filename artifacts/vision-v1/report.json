@@ -1,0 +1,246 @@
+{
+  "model_id": "vision-mobilenet-v3-small-v1",
+  "task": "single-image garment type classification, NOT outfit compatibility",
+  "trained_utc": "2026-12-09T15:10:44.287276+00:00",
+  "feature_version": "mobilenet-v3-small-type-v1",
+  "source": {
+    "original": "https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small",
+    "mirror": "ashraq/fashion-product-images-small",
+    "revision": "3859c76db2f6f3d3b9a3863345e3ccdbff75879d",
+    "original_license": "MIT",
+    "files": [
+      {
+        "path": "train-00000-of-00002-6cff4c59f91661c3.parquet",
+        "bytes": 136091680,
+        "sha256": "0f9b4042c6eea3c77aa0794630c956d1985de791c365abdb332f9d9cfa78d00a"
+      },
+      {
+        "path": "train-00001-of-00002-bb459e5ac5f01e71.parquet",
+        "bytes": 135404761,
+        "sha256": "57937f698f0bef26a2c3c3772134901ad9c42b97eeedfae9573d852cf72210c6"
+      }
+    ]
+  },
+  "audit": {
+    "source_rows": 44072,
+    "mapped_candidates": 33858,
+    "retained": 2383,
+    "class_counts": {
+      "dress": 400,
+      "jacket": 270,
+      "other": 400,
+      "pants": 400,
+      "shoes": 400,
+      "skirt": 113,
+      "top": 400
+    },
+    "exclusions": {
+      "embedded_image_without_separate_filename": 2430,
+      "duplicate_pixels_or_exact_phash": 47
+    },
+    "split_overlap_ids": 0,
+    "split_overlap_pixel_hashes": 0,
+    "split_overlap_exact_phash": 0,
+    "duplicate_policy": "Deduplicate decoded RGB and equal 63-bit perceptual hashes before split. Similar but unequal hashes may still leak near-duplicates."
+  },
+  "seed": 42,
+  "requested_per_class": 400,
+  "splits": {
+    "train": {
+      "n": 1429,
+      "classes": {
+        "shoes": 240,
+        "other": 240,
+        "pants": 240,
+        "dress": 240,
+        "skirt": 67,
+        "jacket": 162,
+        "top": 240
+      }
+    },
+    "validation": {
+      "n": 477,
+      "classes": {
+        "shoes": 80,
+        "other": 80,
+        "dress": 80,
+        "pants": 80,
+        "top": 80,
+        "jacket": 54,
+        "skirt": 23
+      }
+    },
+    "test": {
+      "n": 477,
+      "classes": {
+        "other": 80,
+        "skirt": 23,
+        "jacket": 54,
+        "shoes": 80,
+        "dress": 80,
+        "pants": 80,
+        "top": 80
+      }
+    }
+  },
+  "backbone": "torchvision MobileNetV3 Small IMAGENET1K_V1, frozen, 576-D embeddings",
+  "head": "supervised class-balanced logistic regression on real image embeddings",
+  "selected_C": 10.0,
+  "validation_trials": [
+    {
+      "C": 0.1,
+      "validation_macro_f1": 0.8195960328394545
+    },
+    {
+      "C": 1.0,
+      "validation_macro_f1": 0.8829376907842372
+    },
+    {
+      "C": 10.0,
+      "validation_macro_f1": 0.9115048160503313
+    }
+  ],
+  "test_accuracy": 0.9329140461215933,
+  "test_macro_f1": 0.9150158134670507,
+  "majority_baseline_accuracy": 0.16771488469601678,
+  "majority_baseline_macro_f1": 0.0410361631187484,
+  "classification_report": {
+    "dress": {
+      "precision": 0.9230769230769231,
+      "recall": 0.9,
+      "f1-score": 0.9113924050632911,
+      "support": 80.0
+    },
+    "jacket": {
+      "precision": 0.9245283018867925,
+      "recall": 0.9074074074074074,
+      "f1-score": 0.9158878504672897,
+      "support": 54.0
+    },
+    "other": {
+      "precision": 0.9753086419753086,
+      "recall": 0.9875,
+      "f1-score": 0.9813664596273292,
+      "support": 80.0
+    },
+    "pants": {
+      "precision": 0.961038961038961,
+      "recall": 0.925,
+      "f1-score": 0.9426751592356688,
+      "support": 80.0
+    },
+    "shoes": {
+      "precision": 0.9876543209876543,
+      "recall": 1.0,
+      "f1-score": 0.9937888198757764,
+      "support": 80.0
+    },
+    "skirt": {
+      "precision": 0.7037037037037037,
+      "recall": 0.8260869565217391,
+      "f1-score": 0.76,
+      "support": 23.0
+    },
+    "top": {
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1-score": 0.9,
+      "support": 80.0
+    },
+    "accuracy": 0.9329140461215933,
+    "macro avg": {
+      "precision": 0.9107586932384777,
+      "recall": 0.9208563377041639,
+      "f1-score": 0.9150158134670507,
+      "support": 477.0
+    },
+    "weighted avg": {
+      "precision": 0.9347505686653663,
+      "recall": 0.9329140461215933,
+      "f1-score": 0.9334921832901445,
+      "support": 477.0
+    }
+  },
+  "confusion_labels": [
+    "dress",
+    "jacket",
+    "other",
+    "pants",
+    "shoes",
+    "skirt",
+    "top"
+  ],
+  "confusion_matrix": [
+    [
+      72,
+      0,
+      1,
+      0,
+      0,
+      2,
+      5
+    ],
+    [
+      1,
+      49,
+      0,
+      1,
+      0,
+      0,
+      3
+    ],
+    [
+      1,
+      0,
+      79,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      74,
+      1,
+      5,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      80,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      0,
+      2,
+      0,
+      19,
+      0
+    ],
+    [
+      2,
+      4,
+      1,
+      0,
+      0,
+      1,
+      72
+    ]
+  ],
+  "limitations": [
+    "Source images are small RGB studio product images, often 60×80, unlike cluttered personal photos.",
+    "Backbone pretrained on ImageNet; possible overlap with pretraining corpus not audited.",
+    "Only type head trained; no outfit compatibility labels in this dataset; no beauty probability.",
+    "Foreground GrabCut color suggestions are separate heuristics, not a trained semantic segmentation model.",
+    "No systematic human evaluation or multi-seed confidence interval. Model scores are not calibrated confidence."
+  ],
+  "elapsed_seconds": 38.02
+}

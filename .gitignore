@@ -17,3 +17,5 @@ data/
 *.db-*
 *.log
 docs/*-preview.jpg
+artifacts/vision-v1/backbone.pth
+artifacts/vision-v1/embeddings.npz

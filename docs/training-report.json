@@ -1,0 +1,140 @@
+{
+  "model_id": "polyvore-metadata-v1-c1-seed42",
+  "metadata": {
+    "dataset": "xthan/polyvore-dataset",
+    "source_commit": "ba8aa71b6589e8920d172a8b5df84746be724d00",
+    "archive_sha256": "37c36efc67cabdaa58f2d73cbc1c5143d87f9918ff3d4da20e271e40c89e902b",
+    "feature_version": "metadata-pairs-v1",
+    "seed": 42,
+    "train_examples": 23290,
+    "train_positive_outfits": 11645,
+    "selected_C": 1.0,
+    "training_utc": "2026-11-18T08:50:28.408805+00:00",
+    "python": "3.15.2",
+    "sklearn": "1.9.1",
+    "numpy": "2.5.4",
+    "trained_from": "Metadata names/category only; one same-category replacement per training outfit. No photos.",
+    "image_limitation": "Legacy Polyvore URLs unavailable; archive contains no images. No image recognition or photo encoder.",
+    "label_limitation": "Curated outfits are weak positives; replaced outfits are noisy contrastive labels, not objective fashion judgements."
+  },
+  "audit": {
+    "archive_sha256": "37c36efc67cabdaa58f2d73cbc1c5143d87f9918ff3d4da20e271e40c89e902b",
+    "archive_entries": [
+      {
+        "name": "train_no_dup.json",
+        "bytes": 45737477
+      },
+      {
+        "name": "fill_in_blank_test.json",
+        "bytes": 1102277
+      },
+      {
+        "name": "test_no_dup.json",
+        "bytes": 7486237
+      },
+      {
+        "name": "valid_no_dup.json",
+        "bytes": 3649605
+      },
+      {
+        "name": "fashion_compatibility_prediction.txt",
+        "bytes": 528543
+      }
+    ],
+    "split_counts": {
+      "train": {
+        "source_outfits": 17316,
+        "retained_outfits": 11645,
+        "supported_item_ids": 38411,
+        "ignored_unsupported_category_items": 62894,
+        "outfits_invalid_after_projection": 5661,
+        "missing_name_or_tid": 392,
+        "duplicate_projected_outfits": 10
+      },
+      "valid": {
+        "source_outfits": 1497,
+        "retained_outfits": 761,
+        "supported_item_ids": 3680,
+        "ignored_unsupported_category_items": 5293,
+        "outfits_invalid_after_projection": 736,
+        "missing_name_or_tid": 45
+      },
+      "test": {
+        "source_outfits": 3076,
+        "retained_outfits": 1572,
+        "supported_item_ids": 7612,
+        "ignored_unsupported_category_items": 10756,
+        "outfits_invalid_after_projection": 1502,
+        "missing_name_or_tid": 85,
+        "duplicate_projected_outfits": 2
+      }
+    },
+    "item_overlap": {
+      "train/valid": 0,
+      "train/test": 0,
+      "valid/test": 0
+    },
+    "image_check": "No images in archive; legacy image URLs unavailable per author README. No image matching or image training claimed."
+  },
+  "validation_trials": [
+    {
+      "C": 1.0,
+      "validation_auc": 0.5566582803939073,
+      "iterations": 5
+    },
+    {
+      "C": 10.0,
+      "validation_auc": 0.5465308631529507,
+      "iterations": 5
+    },
+    {
+      "C": 100.0,
+      "validation_auc": 0.5355124404053729,
+      "iterations": 6
+    }
+  ],
+  "contrastive_evaluation": {
+    "valid": {
+      "n": 1522,
+      "model_auc": 0.5566582803939073,
+      "baseline_color_auc": 0.5046993633454839,
+      "model_accuracy_at_zero_margin": 0.5354796320630749
+    },
+    "test": {
+      "n": 3144,
+      "model_auc": 0.5513721357859229,
+      "baseline_color_auc": 0.5107519310581486,
+      "model_accuracy_at_zero_margin": 0.5321246819338422
+    }
+  },
+  "official_compatibility_subset": {
+    "n": 38,
+    "model_auc": 0.7015384615384614,
+    "baseline_color_auc": 0.5061538461538462,
+    "model_accuracy_at_zero_margin": 0.631578947368421,
+    "audit": {
+      "source_questions": 7076,
+      "retained": 38,
+      "classes": {
+        "1": 25,
+        "0": 13
+      },
+      "excluded": {
+        "unsupported_or_missing_item": 6978,
+        "invalid_app_structure": 59,
+        "duplicate": 1
+      }
+    }
+  },
+  "official_fitb_subset": {
+    "source_questions": 3076,
+    "retained": 0,
+    "model_accuracy": null,
+    "baseline_color_accuracy": null,
+    "ties": "seeded shuffled candidate order, seed 42"
+  },
+  "baseline_definition": "Same evaluation examples; average rule-based compatibility between color words actually present in item names, neutral 0.5 if absent. No fabricated style/weather labels. Not the full app baseline.",
+  "evaluation_scope": "Official benchmark subset excludes any unsupported/missing item and any invalid app structure; no item is projected away from an official benchmark question. Results are not full-dataset benchmark scores.",
+  "split_check": "Item IDs parsed from image URL tid: zero overlap train/valid/test; no image hash check possible without images.",
+  "elapsed_seconds": 3.12
+}

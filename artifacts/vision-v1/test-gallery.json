@@ -1,0 +1,149 @@
+[
+  {
+    "filename": "test-31167.jpg",
+    "id": "31167",
+    "label": "dress",
+    "name": "Gini and Jony Girls Blue Dress",
+    "split": "test"
+  },
+  {
+    "filename": "test-57819.jpg",
+    "id": "57819",
+    "label": "dress",
+    "name": "United Colors of Benetton Women Green Dress",
+    "split": "test"
+  },
+  {
+    "filename": "test-35989.jpg",
+    "id": "35989",
+    "label": "dress",
+    "name": "Flying Machine Women Cotton Black Dress",
+    "split": "test"
+  },
+  {
+    "filename": "test-19333.jpg",
+    "id": "19333",
+    "label": "jacket",
+    "name": "United Colors of Benetton Women Solid Navy Blue Jacket",
+    "split": "test"
+  },
+  {
+    "filename": "test-31733.jpg",
+    "id": "31733",
+    "label": "jacket",
+    "name": "Reid & Taylor Men Charcoal Grey Blazer",
+    "split": "test"
+  },
+  {
+    "filename": "test-19341.jpg",
+    "id": "19341",
+    "label": "jacket",
+    "name": "United Colors of Benetton Men Solid Grey Blazer Jacket",
+    "split": "test"
+  },
+  {
+    "filename": "test-16867.jpg",
+    "id": "16867",
+    "label": "other",
+    "name": "Idee Men Funky Eyewear Green Sunglasses",
+    "split": "test"
+  },
+  {
+    "filename": "test-57262.jpg",
+    "id": "57262",
+    "label": "other",
+    "name": "Murcia Women Red & Black Handbag",
+    "split": "test"
+  },
+  {
+    "filename": "test-38167.jpg",
+    "id": "38167",
+    "label": "other",
+    "name": "Miami Blues Women Sunglasses",
+    "split": "test"
+  },
+  {
+    "filename": "test-37560.jpg",
+    "id": "37560",
+    "label": "pants",
+    "name": "Madagascar3 Girls White Shorts",
+    "split": "test"
+  },
+  {
+    "filename": "test-34249.jpg",
+    "id": "34249",
+    "label": "pants",
+    "name": "Proline Black Lounge Shorts S11-BK/SGML",
+    "split": "test"
+  },
+  {
+    "filename": "test-39319.jpg",
+    "id": "39319",
+    "label": "pants",
+    "name": "Gini and Jony Boys Beige Shorts",
+    "split": "test"
+  },
+  {
+    "filename": "test-39606.jpg",
+    "id": "39606",
+    "label": "shoes",
+    "name": "Catwalk Women Silver Heels",
+    "split": "test"
+  },
+  {
+    "filename": "test-8247.jpg",
+    "id": "8247",
+    "label": "shoes",
+    "name": "Converse Unisex Mono Black Canvas",
+    "split": "test"
+  },
+  {
+    "filename": "test-15542.jpg",
+    "id": "15542",
+    "label": "shoes",
+    "name": "Catwalk Women Casual Multi Flats",
+    "split": "test"
+  },
+  {
+    "filename": "test-8499.jpg",
+    "id": "8499",
+    "label": "skirt",
+    "name": "Forever New Women Blossom  Pink Printed Skirt",
+    "split": "test"
+  },
+  {
+    "filename": "test-32250.jpg",
+    "id": "32250",
+    "label": "skirt",
+    "name": "Fabindia Women Blue Skirts",
+    "split": "test"
+  },
+  {
+    "filename": "test-57091.jpg",
+    "id": "57091",
+    "label": "skirt",
+    "name": "Elle Women Black Skirt",
+    "split": "test"
+  },
+  {
+    "filename": "test-12639.jpg",
+    "id": "12639",
+    "label": "top",
+    "name": "Probase Men Printed White Tshirts",
+    "split": "test"
+  },
+  {
+    "filename": "test-9500.jpg",
+    "id": "9500",
+    "label": "top",
+    "name": "John Miller Men white grey check Black Shirts",
+    "split": "test"
+  },
+  {
+    "filename": "test-4091.jpg",
+    "id": "4091",
+    "label": "top",
+    "name": "Classic Polo Men's White With Black Stripes T-shirt",
+    "split": "test"
+  }
+]
