@@ -36,22 +36,22 @@ class BaselineScorer:
         weather = mean(1.0 if request.weather in item.weather else 0.55 if not item.weather else 0.15 for item in items) if request.weather else 0.7
         pattern = max(0.25, 1 - 0.3 * max(0, sum(item.pattern != "solid" for item in items) - 1))
         neutral = mean(item.primary_color in NEUTRALS and (not item.secondary_color or item.secondary_color in NEUTRALS) for item in items)
-        components = {"Màu sắc": color * (20 if request.prefer_neutrals else 25),
-                      "Phong cách": style * 25, "Hoàn cảnh": occasion * 25,
-                      "Thời tiết": weather * 15, "Họa tiết": pattern * 10}
+        components = {"Color": color * (20 if request.prefer_neutrals else 25),
+                      "Style": style * 25, "Occasion": occasion * 25,
+                      "Weather": weather * 15, "Pattern": pattern * 10}
         if request.prefer_neutrals:
-            components["Ưu tiên trung tính"] = neutral * 5
-        reasons = [f"Màu sắc theo quy tắc: {'dễ kết hợp' if color >= 0.8 else 'có độ tương phản; nên tự xem lại'}.",
-                   f"Phong cách {'có nhiều điểm chung' if coherence >= 0.7 else 'pha trộn'}; mức phù hợp {OCCASIONS[request.occasion].lower()} theo nhãn thủ công: {'cao' if occasion >= 0.75 else 'vừa/thấp'}."]
+            components["Neutral preference"] = neutral * 5
+        reasons = [f"Rule-based color pairing: {'easy to combine' if color >= 0.8 else 'contrasting; review the combination'}.",
+                   f"Style {'consistent' if coherence >= 0.7 else 'mixed'}; suitability for {OCCASIONS[request.occasion].lower()} based on manual tags: {'high' if occasion >= 0.75 else 'moderate/low'}."]
         if request.desired_style:
             count = sum(request.desired_style in item.styles for item in items)
-            reasons.append(f"{count}/{len(items)} món có phong cách {STYLES[request.desired_style].lower()}.")
+            reasons.append(f"{count}/{len(items)} items match the {STYLES[request.desired_style].lower()} style.")
         if request.weather:
             matched = sum(request.weather in item.weather for item in items)
             unknown = sum(not item.weather for item in items)
-            reasons.append(f"{matched}/{len(items)} món được gắn nhãn phù hợp trời {WEATHERS[request.weather].lower()}; {unknown} món chưa có nhãn thời tiết.")
+            reasons.append(f"{matched}/{len(items)} items have a matching {WEATHERS[request.weather].lower()} weather tag; {unknown} have no weather tags.")
         if pattern < 1:
-            reasons.append("Nhiều món có họa tiết; baseline giảm nhẹ điểm để ưu tiên tổ hợp đơn giản.")
+            reasons.append("Multiple patterned items slightly reduce the baseline score to favor simpler combinations.")
         if request.prefer_neutrals:
-            reasons.append("Ưu tiên màu trung tính là sở thích mềm, không loại bỏ đồ màu khác.")
+            reasons.append("Neutral colors are a soft preference; other colors are still allowed.")
         return Score(round(sum(components.values()), 2), components, tuple(reasons))

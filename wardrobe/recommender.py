@@ -25,7 +25,7 @@ def recommend(items: list[Item], request: Request, history: list[Wear] | None = 
     skipped = 0
     for index, outfit in enumerate(generate_candidates(available, request)):
         if index >= MAX_CANDIDATES:
-            result.messages.append(f"Tủ có nhiều tổ hợp; chỉ xét {MAX_CANDIDATES:,} tổ hợp đầu theo ID. Hãy thêm điều kiện để thu hẹp; đây chưa phải tìm kiếm toàn bộ.")
+            result.messages.append(f"Too many combinations; only the first {MAX_CANDIDATES:,} in ID order are considered. Add constraints to narrow the search. Results are not exhaustive.")
             break
         result.candidate_count += 1
         signature = tuple(sorted(item.id for item in outfit))
@@ -39,14 +39,14 @@ def recommend(items: list[Item], request: Request, history: list[Wear] | None = 
         components = dict(score.components)
         reasons = list(score.reasons)
         penalty = (20 if signature in signatures else 0) + 10 * mean_recent(outfit, recent_ids)
-        components["Lặp gần đây"] = -penalty
+        components["Recent repetition"] = -penalty
         if penalty:
-            reasons.append(f"Giảm {penalty:.1f} điểm vì dùng món/outfit đã mặc trong {request.recent_days} ngày gần đây.")
+            reasons.append(f"Deducted {penalty:.1f} points for items or outfits worn in the last {request.recent_days} days.")
         if request.required_id:
-            reasons.append(f"Đã giữ món bắt buộc {request.required_id}.")
+            reasons.append(f"Included required item {request.required_id}.")
         pool.append(Recommendation(outfit, score.total - penalty, components, tuple(reasons), scorer.name))
     if not pool:
-        result.messages.append("Mọi outfit hợp lệ đều đã mặc trong khoảng lịch sử đã chọn. Có thể tắt ‘Không lặp outfit gần đây’ hoặc rút ngắn khoảng ngày." if skipped else explain_missing(available, request))
+        result.messages.append("All valid outfits were already worn within the selected history window. Turn off Avoid recent outfits or shorten the window." if skipped else explain_missing(available, request))
         return result
     # Greedy MMR-style reranking. Compare the base outfit, ignoring jackets, so
     # adding/removing a jacket alone never consumes another recommendation slot.
@@ -60,12 +60,12 @@ def recommend(items: list[Item], request: Request, history: list[Wear] | None = 
             return max((len(ids & other) / len(ids | other) for other in selected_cores), default=0)
         best = min(pool, key=lambda outfit: (-(outfit.score - 15 * overlap(outfit)), outfit.signature))
         diversity_penalty = 15 * overlap(best)
-        reasons = best.reasons + ((f"Giảm {diversity_penalty:.1f} điểm ưu tiên để đa dạng so với các gợi ý đã chọn.",) if diversity_penalty else ())
+        reasons = best.reasons + ((f"Deducted {diversity_penalty:.1f} points to increase diversity among recommendations.",) if diversity_penalty else ())
         result.outfits.append(Recommendation(best.items, round(best.score - diversity_penalty, 2),
-                                            {**best.components, "Đa dạng": -diversity_penalty}, reasons, best.engine))
+                                            {**best.components, "Diversity": -diversity_penalty}, reasons, best.engine))
         pool.remove(best)
     if len(result.outfits) < request.limit:
-        result.messages.append(f"Có {len(result.outfits)} outfit khác nhau về bộ đồ chính đáp ứng yêu cầu; không thêm gợi ý trùng chỉ để đủ {request.limit}.")
+        result.messages.append(f"Found {len(result.outfits)} distinct base outfits matching your requirements. Duplicate outfits are not added just to reach {request.limit}.")
     return result
 
 

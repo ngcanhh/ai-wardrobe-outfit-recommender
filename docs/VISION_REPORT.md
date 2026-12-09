@@ -1,62 +1,62 @@
-# Báo cáo computer vision — 09/12/2026
+# Computer vision report — 2026-12-09
 
-Model `vision-mobilenet-v3-small-v1` đã train thực trên ảnh RGB sản phẩm. Bài toán là **phân loại loại món đồ từ một ảnh**, không phải đánh giá độ hợp outfit.
+`vision-mobilenet-v3-small-v1` was trained on real RGB product photos. The task is **single-image clothing category classification**, separate from outfit compatibility.
 
-## Nguồn và audit
+## Source and audit
 
-- Nguồn gốc: [Fashion Product Images (Small), Param Aggarwal](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small), version 1. API metadata Kaggle khai báo license MIT; bản kiểm tra được lưu tại `data/raw/fashion-product-images-small/original-license.json`.
-- Mirror: [ashraq/fashion-product-images-small](https://huggingface.co/datasets/ashraq/fashion-product-images-small), revision `3859c76db2f6f3d3b9a3863345e3ccdbff75879d`, không yêu cầu tài khoản để tải trong phiên này.
-- Hai shard Parquet tải thật: 136.091.680 và 135.404.761 byte; hash đầy đủ trong [report JSON](vision-report.json) và `source.json`. Không dùng metadata/ảnh khác phiên bản Polyvore để ghép vào đây.
-- 44.072 hàng, ảnh nhúng cùng hàng với metadata ID; 33.858 hàng thuộc các nhóm chọn. Phần lớn trường image.path là null, vì vậy **không có kiểm tra filename↔ID độc lập**. Đã kiểm tra ID không trùng, giải mã ảnh và hash nội dung; không mặc định rằng mọi nhãn nguồn đã được người làm dự án xác nhận thủ công.
-- Lấy mẫu seed 42, tối đa 400 ảnh mỗi lớp, bỏ trùng pixel RGB và perceptual hash bằng nhau trước khi tách tập. Loại 47 ảnh trùng trong phần duyệt để lấy mẫu. Không có ảnh hỏng hoặc mismatch đường dẫn được ghi nhận trong phần chọn. Ảnh gần giống nhưng hash khác có thể vẫn còn.
+- Original: [Fashion Product Images (Small), Param Aggarwal](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small), version 1. Kaggle API metadata declares MIT. The inspected metadata was saved locally as `data/raw/fashion-product-images-small/original-license.json`.
+- Mirror: [ashraq/fashion-product-images-small](https://huggingface.co/datasets/ashraq/fashion-product-images-small), revision `3859c76db2f6f3d3b9a3863345e3ccdbff75879d`. Download required no account during this experiment.
+- Two downloaded Parquet shards contain 136,091,680 and 135,404,761 bytes. Full hashes are in the [JSON report](vision-report.json) and local `source.json`. No images or metadata from a different Polyvore version were joined to this dataset.
+- There are 44,072 rows, with photos embedded beside metadata IDs; 33,858 rows belong to the selected source groups. Most `image.path` fields are null, so **an independent filename-to-ID join was not verified**. IDs, decoding, and content hashes were checked. Not every source label was manually confirmed.
+- Seed 42 sampling retained at most 400 images per class. Exact RGB and equal perceptual hashes were deduplicated before splitting; 47 duplicates were rejected while sampling. No corrupt images or path mismatches were recorded in the selected portion. Near-duplicates with different hashes may remain.
 
-| Loại | Ảnh giữ lại |
+| Category | Retained images |
 | --- | ---: |
-| Áo | 400 |
-| Quần | 400 |
-| Váy | 113 |
-| Đầm | 400 |
-| Giày | 400 |
-| Áo khoác | 270 |
-| Khác/phụ kiện | 400 |
-| **Tổng** | **2.383** |
+| Top | 400 |
+| Pants | 400 |
+| Skirt | 113 |
+| Dress | 400 |
+| Shoes | 400 |
+| Jacket | 270 |
+| Other/accessories | 400 |
+| **Total** | **2,383** |
 
-Chia stratified theo lớp: **train 1.429 / validation 477 / test 477**. Không trùng product ID, hash RGB hoặc perceptual hash bằng nhau giữa các tập. Chưa kiểm tra khả năng trùng với ImageNet dùng pretrain, chưa có tách riêng theo thương hiệu hoặc buổi chụp.
+Stratified splits: **1,429 train / 477 validation / 477 test**. No product ID, exact RGB hash, or equal perceptual hash overlaps between splits. ImageNet pretraining overlap was not checked. Splits are not separated by brand or photo session.
 
-## Cách train
+## Training
 
-[MobileNetV3 Small](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.mobilenet_v3_small.html) với trọng số ImageNet chính thức được đóng băng, bỏ classifier gốc và lấy embedding 576 chiều. Preprocessing train/inference dùng chung: giữ tỷ lệ ảnh bằng padding trắng 224×224, chuẩn hóa RGB theo ImageNet, L2-normalize vector.
+The official ImageNet-pretrained [MobileNetV3 Small](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.mobilenet_v3_small.html) backbone is frozen. Removing its original classifier yields 576-dimensional embeddings. Shared training/inference preprocessing pads images to 224×224 with white, preserves aspect ratio, applies ImageNet RGB normalization, and L2-normalizes embeddings.
 
-Train logistic regression đa lớp, class_weight=balanced trên embedding ảnh. Không đưa tên sản phẩm, ID, giới tính, màu metadata hoặc tên split vào feature. Chọn C trong {0,1; 1; 10} theo macro F1 validation; chọn **C=10** trước khi chấm test. Đây là transfer learning ở đầu phân loại, **không fine-tune toàn bộ CNN**. Không dùng ảnh riêng của người dùng để train.
+A multiclass logistic regression head uses `class_weight=balanced`. Product names, IDs, gender, metadata colors, and split names are excluded from features. C was selected from {0.1, 1, 10} using validation macro F1; **C=10** was fixed before test evaluation. The head is trained, while **the full CNN is not fine-tuned**. No personal user photos were used.
 
-## Kết quả đã chạy
+## Measured results
 
-| Bộ phân loại | Accuracy test | Macro F1 test |
+| Classifier | Test accuracy | Test macro F1 |
 | --- | ---: | ---: |
-| MobileNetV3 + head đã train | **0,932914** | **0,915016** |
-| Baseline luôn chọn lớp phổ biến nhất | 0,167715 | 0,041036 |
+| MobileNetV3 + trained head | **0.932914** | **0.915016** |
+| Majority-class baseline | 0.167715 | 0.041036 |
 
-| Lớp | Ảnh test | Precision | Recall | F1 |
+| Class | Test images | Precision | Recall | F1 |
 | --- | ---: | ---: | ---: | ---: |
-| Đầm | 80 | 0,9231 | 0,9000 | 0,9114 |
-| Áo khoác | 54 | 0,9245 | 0,9074 | 0,9159 |
-| Khác | 80 | 0,9753 | 0,9875 | 0,9814 |
-| Quần | 80 | 0,9610 | 0,9250 | 0,9427 |
-| Giày | 80 | 0,9877 | 1,0000 | 0,9938 |
-| Váy | 23 | 0,7037 | 0,8261 | 0,7600 |
-| Áo | 80 | 0,9000 | 0,9000 | 0,9000 |
+| Dress | 80 | 0.9231 | 0.9000 | 0.9114 |
+| Jacket | 54 | 0.9245 | 0.9074 | 0.9159 |
+| Other | 80 | 0.9753 | 0.9875 | 0.9814 |
+| Pants | 80 | 0.9610 | 0.9250 | 0.9427 |
+| Shoes | 80 | 0.9877 | 1.0000 | 0.9938 |
+| Skirt | 23 | 0.7037 | 0.8261 | 0.7600 |
+| Top | 80 | 0.9000 | 0.9000 | 0.9000 |
 
-Váy có ít ảnh và kết quả yếu hơn các nhóm khác. Chưa có confidence interval, nhiều seed, đánh giá thủ công có hệ thống hay tập ảnh điện thoại độc lập. Không dùng con số 93,29% để cam kết chất lượng trên ảnh tủ cá nhân hoặc nói model phối outfit đúng 93,29%.
+Skirts have fewer examples and weaker results. Confidence intervals, multiple seeds, systematic manual evaluation, and an independent phone-photo test set are not available. The 93.29% result is not a guarantee for personal photos and does not describe outfit recommendation accuracy. Most source images are small studio photos, often 60×80 pixels.
 
-## Tích hợp vào app
+## App integration
 
-Tải ảnh → kiểm tra/chuẩn hóa ảnh → dự đoán loại + tách tiền cảnh lấy màu → người dùng sửa/xác nhận → lưu ảnh và cấp ID SQLite. Model không tự lưu dự đoán vào tủ. Nếu không có model, lỗi ảnh hoặc dự đoán lớp khác, vẫn có đường nhập tay. Các điểm đầu ra chưa hiệu chuẩn được ghi rõ.
+Upload → validate and normalize → predict category and extract foreground colors → user review → save photo and allocate a SQLite ID. Predictions are not automatically saved. Missing models, unsupported items, and recognition failures retain a manual entry path. Output scores are explicitly uncalibrated.
 
-Màu là bước riêng: [GrabCut của OpenCV](https://docs.opencv.org/4.x/d8/d83/tutorial_py_grabcut.html) tách tiền cảnh trong khung tự khởi tạo, lấy thành phần liên thông lớn nhất, so màu trong không gian Lab với palette. Đây **không phải semantic segmentation quần áo**; có thể giữ cả da/người/nền. App cho xem vùng lấy màu, không dùng màu toàn nền nếu mask rỗng/quá nhỏ/quá lớn, và cho sửa màu thủ công. Chưa có metric màu/mask vì chưa có nhãn segmentation tương ứng.
+Color extraction is separate: [OpenCV GrabCut](https://docs.opencv.org/4.x/d8/d83/tutorial_py_grabcut.html) uses an initialized rectangle, retains the largest connected foreground component, and compares colors to a Lab palette. This is **not semantic clothing segmentation** and can include skin, people, or background. The app shows the mask, abstains on empty or unsuitable masks, and allows manual corrections. No color/mask metric is claimed because corresponding segmentation labels are unavailable.
 
-Nhận diện loại/màu đã xác nhận giúp đưa đúng đồ vào bộ tạo outfit. Model phối đồ metadata Polyvore là bài toán riêng, chưa có model compatibility học từ ảnh outfit. Dataset ảnh sản phẩm này không mặc định có nhãn compatibility; không tạo kết quả training giả cho bài đó.
+Reviewed category/color attributes help populate the outfit generator. The Polyvore metadata ranker is a separate task. This product-photo dataset has no outfit compatibility labels; no image-based compatibility training result is claimed.
 
-## Tái lập
+## Reproduction and artifacts
 
 ```bash
 source .venv/bin/activate
@@ -64,6 +64,6 @@ python -m scripts.train_vision --download --per-class 400
 python -m unittest discover -v
 ```
 
-`artifacts/vision-v1/` có backbone chính thức kiểm tra SHA256, trọng số head JSON, manifest ảnh/split/hash, embeddings, báo cáo, requirements-lock và 21 ảnh gallery giữ riêng. Runtime không tải mạng để nhận diện; nạp backbone với `weights_only=True`, head bằng JSON. Test artifact đã kiểm tra điểm accuracy test tái tạo đúng từ trọng số đã lưu và embedding cache.
+Tracked artifacts include the JSON head, per-image split/hash manifest, report, requirements lock, and 21 held-out gallery photos. The official backbone and embedding cache remain local and are excluded from Git. For a fresh clone, run `python -m scripts.download_models` to fetch and verify the backbone without training. Runtime inference uses no network, loads the backbone with `weights_only=True`, and reads the head from JSON. The cached-embedding artifact test reproduces reported accuracy when the training cache exists; it skips on a fresh clone without that cache.
 
-Môi trường: Python 3.15.2, PyTorch 2.15.0, torchvision 0.29.2, NumPy 2.5.4, scikit-learn 1.9.1; training trên CPU, seed 42. Lần trích đặc trưng/train này khoảng 38 giây sau khi đã tải thư viện/dữ liệu; không tính thời gian tải và import lần đầu.
+Environment: Python 3.15.2, PyTorch 2.15.0, torchvision 0.29.2, NumPy 2.5.4, scikit-learn 1.9.1, CPU, seed 42. Extraction/training took about 38 seconds after dependencies and data were downloaded, excluding first imports and downloads.

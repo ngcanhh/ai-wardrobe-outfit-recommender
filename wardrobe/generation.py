@@ -8,23 +8,23 @@ from wardrobe.models import Item, Request
 def filter_items(items: list[Item], request: Request) -> tuple[list[Item], list[str]]:
     by_id = {item.id: item for item in items}
     if len(by_id) != len(items):
-        return [], ["Tủ đồ có ID trùng; cần sửa dữ liệu trước khi gợi ý."]
+        return [], ["The wardrobe contains duplicate IDs. Fix the data before generating recommendations."]
     if request.required_id and request.required_id not in by_id:
-        return [], [f"Không tìm thấy món bắt buộc {request.required_id} trong tủ."]
+        return [], [f"Required item {request.required_id} was not found in your wardrobe."]
     if request.required_id in request.excluded_ids:
-        return [], ["Yêu cầu mâu thuẫn: món bắt buộc cũng nằm trong danh sách loại trừ."]
+        return [], ["Conflicting requirements: the required item is also excluded."]
     available = [item for item in items if item.status == "clean" and item.id not in request.excluded_ids]
     if request.strict_weather:
         available = [item for item in available if request.weather in item.weather]
     if request.required_id:
         required = by_id[request.required_id]
         if required not in available:
-            return [], [f"Món bắt buộc {required.id} đang giặt/không khả dụng hoặc không đạt điều kiện bắt buộc về thời tiết."]
+            return [], [f"Required item {required.id} is in the laundry, unavailable, or does not meet the required weather condition."]
         if required.category == "jacket" and request.layer_mode == "none":
-            return [], ["Yêu cầu mâu thuẫn: bắt buộc áo khoác nhưng đang chọn không dùng áo khoác."]
+            return [], ["Conflicting requirements: a jacket is required but jackets are disabled."]
         if (required.category == "dress" and request.silhouette == "separates"
                 or required.category in {"top", "pants", "skirt"} and request.silhouette == "dress"):
-            return [], ["Yêu cầu mâu thuẫn: món bắt buộc không thuộc cấu trúc outfit đã chọn."]
+            return [], ["Conflicting requirements: the required item does not fit the selected outfit structure."]
     return sorted(available, key=lambda item: item.id), []
 
 
@@ -55,17 +55,17 @@ def explain_missing(items: list[Item], request: Request) -> str:
     categories = {item.category for item in items}
     messages = []
     if "shoes" not in categories:
-        messages.append("thiếu giày")
+        messages.append("missing shoes")
     if request.silhouette == "dress":
         if "dress" not in categories:
-            messages.append("thiếu đầm")
+            messages.append("missing a dress")
     elif request.silhouette == "separates":
         if "top" not in categories:
-            messages.append("thiếu áo")
+            messages.append("missing a top")
         if not categories & {"pants", "skirt"}:
-            messages.append("thiếu quần/váy")
+            messages.append("missing pants or a skirt")
     elif not ("dress" in categories or "top" in categories and categories & {"pants", "skirt"}):
-        messages.append("cần đầm hoặc đủ áo + quần/váy")
+        messages.append("need a dress, or a top with pants or a skirt")
     if request.layer_mode == "required" and "jacket" not in categories:
-        messages.append("thiếu áo khoác")
-    return "Không tạo được outfit hợp lệ sau lọc: " + (", ".join(messages) or "không có tổ hợp chứa món bắt buộc") + ". Hãy kiểm tra tủ và điều kiện đã chọn; hệ thống không thêm món ngoài tủ."
+        messages.append("missing a jacket")
+    return "No valid outfit after filtering: " + (", ".join(messages) or "no combination includes the required item") + ". Check your wardrobe and requirements. Only items you own are used."

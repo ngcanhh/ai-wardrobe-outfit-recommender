@@ -14,7 +14,7 @@ from tests.test_recommender import small_closet
 
 class StorageTests(TestCase):
     def test_auto_ids_are_unique_and_not_reused_after_delete(self):
-        attrs = dict(name="Áo", category="top", primary_color="white")
+        attrs = dict(name="Top", category="top", primary_color="white")
         first = self.repo.add_item_auto(attrs)
         self.assertEqual(first.id, "A0002")  # legacy A01 already exists
         self.repo.delete_item(first.id)
@@ -23,7 +23,7 @@ class StorageTests(TestCase):
 
     def test_parallel_id_allocation_is_atomic(self):
         from concurrent.futures import ThreadPoolExecutor
-        attrs = dict(name="Áo", category="top", primary_color="white")
+        attrs = dict(name="Top", category="top", primary_color="white")
         with ThreadPoolExecutor(max_workers=4) as pool:
             ids = list(pool.map(lambda _: self.repo.add_item_auto(attrs).id, range(8)))
         self.assertEqual(len(set(ids)), 8)
@@ -39,7 +39,7 @@ class StorageTests(TestCase):
         return recommend(self.repo.list_items(), Request()).outfits[0]
 
     def test_crud_persists_across_connections(self):
-        item = replace(self.repo.list_items()[0], name="Áo đã sửa", secondary_color="blue", weather=("hot",))
+        item = replace(self.repo.list_items()[0], name="Updated top", secondary_color="blue", weather=("hot",))
         self.repo.update_item(item)
         reopened = Repository(self.repo.path)
         self.assertIn(item, reopened.list_items())
@@ -55,7 +55,7 @@ class StorageTests(TestCase):
     def test_history_snapshot_survives_edit_and_delete(self):
         outfit = self.outfit()
         log_id = self.repo.save_log(outfit, Request(), feedback=1, worn_on=today())
-        self.repo.update_item(replace(outfit.items[0], name="Tên khác"))
+        self.repo.update_item(replace(outfit.items[0], name="Another name"))
         self.repo.delete_item(outfit.items[1].id)
         entry = self.repo.list_logs()[0]
         self.assertEqual(entry["id"], log_id)
@@ -66,9 +66,9 @@ class StorageTests(TestCase):
     def test_feedback_alone_is_not_a_wear(self):
         log_id = self.repo.save_log(self.outfit(), Request(), feedback=-1)
         self.assertFalse(self.repo.wear_history())
-        self.repo.update_log(log_id, 1, "Mặc thử thấy ổn", today())
+        self.repo.update_log(log_id, 1, "Comfortable when tried on", today())
         self.assertEqual(len(self.repo.wear_history()), 1)
-        self.repo.update_log(log_id, 0, "Gỡ ngày mặc", None)
+        self.repo.update_log(log_id, 0, "Remove wear date", None)
         self.assertFalse(self.repo.wear_history())
         self.repo.delete_log(log_id)
         self.assertFalse(self.repo.list_logs())
@@ -95,7 +95,7 @@ class StorageTests(TestCase):
                 if change == "delete":
                     self.repo.delete_item(item.id)
                 else:
-                    self.repo.update_item(replace(item, **({"name": "Khác"} if change == "rename" else {"status": "laundry"})))
+                    self.repo.update_item(replace(item, **({"name": "Other"} if change == "rename" else {"status": "laundry"})))
                 with self.assertRaises(ValueError):
                     self.repo.save_log(outfit, Request(), feedback=1)
                 self.assertFalse(self.repo.list_logs())

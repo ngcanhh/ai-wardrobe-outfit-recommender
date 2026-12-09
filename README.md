@@ -1,12 +1,18 @@
 # AI Wardrobe & Outfit Recommender
 
-App Python + Streamlit + SQLite để quản lý **từng món bạn sở hữu**, nhận diện ảnh và gợi ý tối đa 3 outfit. Chạy cục bộ trên MacBook, ảnh cá nhân không gửi tới dịch vụ AI và không tự dùng để train.
+A local Python, Streamlit, and SQLite app for managing clothes you own, recognizing clothing photos, and recommending up to three outfits. The interface and documentation are in English.
 
-Đã có **computer vision train từ ảnh sản phẩm thật**, thời tiết API cho **Hà Nội / Singapore / Stockholm**, ID quần áo tự động, quản lý ảnh, lịch sử mặc và phản hồi. Kiểu dáng và độ trang trọng đã bỏ khỏi giao diện và khỏi chấm/lọc outfit.
+Includes computer vision trained on real product photos, automatic Open-Meteo weather for **Hanoi, Singapore, and Stockholm**, generated clothing IDs, photo storage, wear history, and feedback. Personal photos stay on your computer and are not used for training. Fit and formality are absent from the current interface and recommendation rules.
 
-## Chạy trên MacBook
+## Open the app on this Mac
 
-Môi trường đã kiểm tra: Apple Silicon, macOS 26.6, Python 3.15.2, PyTorch 2.15.0, torchvision 0.29.2, OpenCV 5.1.0.95. Các package CV trong requirements là phiên bản đã chạy trên máy này; Mac Intel/macOS cũ có thể cần bộ phiên bản khác.
+Double-click **Start AI Wardrobe.command** in the project folder. Keep its Terminal window open while using the app. The app opens in your default browser at [http://127.0.0.1:8501](http://127.0.0.1:8501). Safari or Chrome works; there is no separate app to install. Press **Control+C** in Terminal to stop it.
+
+The launcher uses the existing `.venv` environment and downloads the verified official backbone if missing. For a fresh clone, complete setup below first. If macOS prevents opening the launcher, use the Terminal command below. Read the [step-by-step user guide](docs/USER_GUIDE.md).
+
+## First-time setup
+
+Tested on Apple Silicon, macOS 26.6, Python 3.15.2, PyTorch 2.15.0, torchvision 0.29.2, and OpenCV 5.1.0.95. Pinned dependencies reflect this machine. Intel Macs or older macOS/Python versions may require compatible package versions.
 
 ```bash
 git clone https://github.com/ngcanhh/ai-wardrobe-outfit-recommender.git
@@ -18,113 +24,128 @@ python -m scripts.download_models
 python -m streamlit run app.py
 ```
 
-Nếu `.venv` đã có và thư viện đã cài, chỉ cần activate rồi chạy lệnh Streamlit cuối. Mở [app local](http://127.0.0.1:8501). Dừng bằng `Ctrl+C`. Nếu cổng bận, thêm `--server.port 8502` và mở [cổng 8502](http://127.0.0.1:8502).
+For an existing installation, run from the project folder:
 
-Đầu phân loại đã train và báo cáo được lưu trong `artifacts/`. Lần clone đầu, lệnh `python -m scripts.download_models` tải backbone MobileNetV3 chính thức khoảng 10 MB và kiểm tra SHA256; **không train lại và không tải dataset**. Backbone tải về và embedding cache không được lưu trong Git. Sau bước này, nhận diện ảnh và gợi ý chạy offline; cài thư viện, tải trọng số và thời tiết API cần Internet. Không cần API key cho cách dùng cá nhân phi thương mại hiện tại của Open-Meteo.
+```bash
+./.venv/bin/python -m streamlit run app.py
+```
 
-## Dùng app
+If port 8501 is busy, append `--server.port 8502` and visit [http://127.0.0.1:8502](http://127.0.0.1:8502).
 
-### Thêm quần áo và ảnh
+Trained heads and reports are in `artifacts/`. On a fresh clone, `scripts.download_models` downloads the official MobileNetV3 backbone (about 10 MB) and verifies its full SHA256 against the model configuration. It does not retrain or download a dataset. The backbone and embedding cache are excluded from Git. Recognition and recommendations work offline after setup; weather requires Internet. No weather API key is configured for current personal, non-commercial use.
 
-1. Chọn **Tủ cá nhân → Tủ đồ → Thêm món**.
-2. Tải ảnh JPEG/PNG/WebP một món, tối đa 8 MB / 25 triệu pixel. Chụp đủ sáng, một món trên nền đơn giản sẽ dễ nhận diện hơn ảnh nhiều món/người/nền phức tạp.
-3. App đề xuất **loại đồ và màu**, điền tên gợi ý. Xem vùng tiền cảnh dùng lấy màu nếu cần; bạn sửa lại trước khi lưu.
-4. Nhấn **Thêm vào tủ**. ID được tạo khi lưu: `A0001` áo, `Q0001` quần, `V0001` váy, `D0001` đầm, `G0001` giày, `K0001` áo khoác.
+## Add clothes and photos
 
-ID giữ nguyên khi sửa, không tái sử dụng sau khi xóa và được cấp trong giao dịch SQLite để tránh hai lần lưu trùng số. Các ID cũ như `A01` vẫn đọc được; không đổi ID hoặc xóa lịch sử cũ.
+1. Choose **Personal wardrobe → Wardrobe → Add item**.
+2. Upload one JPEG, PNG, or WebP photo, up to 8 MB and 25 megapixels. Use good light and a simple background.
+3. Review the suggested category, color, and name. Inspect the foreground mask if the color looks wrong, and correct suggestions before saving.
+4. Choose a status and at least one style. Secondary color, pattern, notes, and suitable weather tags are under **Additional details**.
+5. Click **Add to wardrobe**. An ID is generated on save.
 
-Không có ảnh vẫn thêm bằng tay được. Thông tin chính là tên, loại, màu, trạng thái, phong cách. Màu phụ, họa tiết, ghi chú và nhãn phù hợp thời tiết nằm trong **Thuộc tính bổ sung**. Không còn nhập kiểu dáng hoặc độ trang trọng. Hai trường legacy vẫn đọc trong dữ liệu cũ để tương thích, nhưng không dùng để chấm/lọc.
+| Category | Example ID |
+| --- | --- |
+| Top | `A0001` |
+| Pants | `Q0001` |
+| Skirt | `V0001` |
+| Dress | `D0001` |
+| Shoes | `G0001` |
+| Jacket | `K0001` |
 
-Ảnh được kiểm tra nội dung bằng Pillow, sửa hướng EXIF, thu nhỏ tối đa 1600 px, chuẩn hóa JPEG và bỏ metadata. Chỉ lưu ảnh sau khi xác nhận thuộc tính. Khi xóa/gỡ ảnh, file cũ vẫn được giữ để lịch sử còn hiển thị; chưa có công cụ dọn ảnh không còn sử dụng.
+IDs stay fixed after edits, are never reused after deletion, and are allocated atomically in SQLite. Legacy IDs such as `A01` remain readable. You can add items without photos. Legacy fit and formality fields remain readable in old data but do not affect filtering or scoring.
 
-### Phối đồ với thời tiết API
+Pillow validates photos, corrects EXIF orientation, resizes to at most 1600 pixels, and saves JPEG without metadata after form confirmation. Removed photo files remain available for history snapshots; automatic cleanup is not implemented.
 
-Tại **Phối đồ**, chọn **Hà Nội**, **Singapore** hoặc **Stockholm**. App tự gọi Open-Meteo và áp dụng nhãn thời tiết vào yêu cầu, không cần tìm thành phố hoặc tự bấm lấy dữ liệu lần đầu. Không dùng GPS hay dịch vụ xác định IP nữa.
+## Get outfits with weather
 
-Hiển thị nhiệt độ, cảm nhận, hiện tượng và thời điểm dữ liệu theo múi giờ thành phố. Giữ kết quả riêng cho từng thành phố tối đa 30 phút; đổi thành phố không dùng nhầm dữ liệu cũ. Có nút cập nhật và tùy chọn nhập tay khi API lỗi. Dữ liệu mô hình cũ hơn 3 giờ bị từ chối; lỗi không được thay bằng dữ liệu giả.
+Open **Outfits** and select **Hanoi**, **Singapore**, or **Stockholm**. Current Open-Meteo conditions are fetched automatically and applied as a weather tag. Only the selected city coordinates are sent; the current interface does not use GPS or IP lookup.
 
-Quy đổi do app thiết kế: cảm nhận dưới 20 °C → Lạnh; từ 28 °C → Nóng; còn lại → Mát. Có giáng thủy/mã mưa ưu tiên Mưa; mã tuyết → Lạnh. Nhãn đơn chưa mô tả đồng thời lạnh + mưa. Trời lạnh mặc định cho phép thêm áo khoác, bạn vẫn có thể đổi lựa chọn.
+Temperature, feels-like temperature, conditions, and observation time appear in the city timezone. Each city has a separate cache for up to 30 minutes. Use **Refresh weather**, or **Enter weather manually** if the API fails. Model timestamps more than three hours old are rejected. Failures are shown explicitly rather than replaced with invented weather.
 
-Nguồn [Open-Meteo](https://open-meteo.com/en/docs): `current` là ước tính mô hình hiện tại, không phải dự báo cả ngày hay đo trực tiếp tại nhà bạn. Chỉ gửi tọa độ của ba thành phố đã định sẵn. Xem [điều khoản API](https://open-meteo.com/en/terms), đặc biệt khi chuyển sang dùng thương mại.
+App-specific tags use feels-like temperature: below 20 °C → Cold; at least 28 °C → Hot; otherwise → Mild. Rain codes or precipitation take precedence as Rainy; snow codes map to Cold. One tag cannot describe simultaneous cold and rain. Cold weather defaults to allowing an optional jacket.
 
-Chọn hoàn cảnh, phong cách hoặc món bắt buộc rồi nhấn **Tìm outfit cho tôi**. Chỉ đồ sạch/khả dụng trong tủ được dùng. Cấu trúc hiện hỗ trợ áo + quần/váy + giày hoặc đầm + giày, thêm tối đa một áo khoác. Thiếu món hoặc yêu cầu mâu thuẫn sẽ được giải thích.
+Choose an occasion, preferred style, and any required item, then click **Find my outfits →**. Supported structures are top + pants/skirt + shoes, or dress + shoes, plus at most one jacket. Only available items in your wardrobe are used. Missing items and conflicts are explained. Clothing weather tags remain manual because a photo cannot reliably determine warmth or water resistance. Strict weather filtering excludes untagged items too.
 
-### Thử AI và dữ liệu thật
+Source: [Open-Meteo documentation](https://open-meteo.com/en/docs). Current conditions are model estimates, not an all-day forecast or a measurement at your home. See the [API terms](https://open-meteo.com/en/terms) before commercial use.
 
-Mở **Thử AI → Nhận diện ảnh thật** để tải ảnh thử hoặc chọn ảnh từ gallery test giữ riêng. Ảnh test công khai được ghi rõ nguồn và không được tự thêm vào tủ cá nhân. Mục **Kết quả train/test ảnh thật** có metric, phân bố lớp, confusion matrix và các giới hạn.
+## Test AI and save history
 
-Tab **Đánh giá phối đồ** giữ báo cáo model metadata Polyvore, các mẫu test và chấm thử outfit trong tủ. Có thể đổi ML/baseline ở thanh bên. Lưu phản hồi/ngày mặc từ gợi ý; chỉ bản ghi có ngày mặc mới ảnh hưởng hạn chế lặp. Lịch sử giữ bản chụp tên, ảnh, thuộc tính và nguồn thời tiết tại lúc lưu.
+- **Test AI → Image recognition:** try your own photo or one of 21 public held-out photos. Samples are not automatically added to your wardrobe. Expand **Real-image training and test results** for metrics and limitations.
+- **Test AI → Outfit evaluation:** inspect real Polyvore metadata examples or compare a valid wardrobe outfit with the rule baseline. Switch engines in the sidebar.
+- Below a recommendation, save feedback, a note, or **I wore this outfit** with a date. Only dated wear records affect repetition penalties. Feedback does not automatically retrain a model.
+- **History:** edit or delete records. Snapshots retain names, photos, attributes, and weather from save time.
+- **Sample wardrobe:** try 12 fictional items in a separate database. These are not training data and do not mix with your personal wardrobe. Deleted sample items do not return on every rerun.
 
-**Demo giả lập** dùng database riêng, không trộn với tủ thật hoặc dùng làm dữ liệu training. Dữ liệu demo chỉ nạp một lần; xóa món demo không khiến nó tự xuất hiện lại.
+## Trained computer vision
 
-## Computer vision đã train
+Photos come from [Fashion Product Images (Small), Param Aggarwal](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small), using the [ashraq Hugging Face mirror](https://huggingface.co/datasets/ashraq/fashion-product-images-small) pinned to `3859c76db2f6f3d3b9a3863345e3ccdbff75879d`. Original Kaggle metadata declares MIT, version 1. Source information and checksums are recorded in the report. This dataset is separate from Polyvore.
 
-Nguồn ảnh: [Fashion Product Images (Small), Param Aggarwal](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small), mirror [ashraq trên Hugging Face](https://huggingface.co/datasets/ashraq/fashion-product-images-small), revision `3859c76db2f6f3d3b9a3863345e3ccdbff75879d`. Kaggle API khai báo license **MIT**, bản gốc version 1. Đã kiểm tra license và lưu metadata nguồn; không trộn các bản Polyvore vào tập ảnh này.
+Two Parquet shards contain 44,072 rows with embedded RGB images. Sampling and deduplication retained **2,383 real images** across six clothing categories and an Other class:
 
-Đã tải 44.072 hàng với ảnh RGB nhúng trong Parquet. Chọn nhóm áo, quần, váy, đầm, giày, áo khoác và một lớp khác/phụ kiện để giảm việc ép mọi ảnh thành quần áo. Sau lấy mẫu và bỏ trùng còn **2.383 ảnh thật**:
-
-| Tập | Số ảnh |
+| Split | Images |
 | --- | ---: |
-| Train | 1.429 |
+| Train | 1,429 |
 | Validation | 477 |
-| Test giữ riêng | 477 |
+| Held-out test | 477 |
 
-Backbone **MobileNetV3 Small pretrained ImageNet** được đóng băng, trích vector ảnh 576 chiều. Đầu phân loại logistic regression được train có giám sát bằng ảnh thật; C được chọn trên validation, sau đó mới đánh giá test. Đây là transfer learning ở đầu phân loại, không phải fine-tune toàn bộ CNN.
+A frozen ImageNet-pretrained **MobileNetV3 Small** produces 576-dimensional embeddings. A supervised logistic regression head is trained on real photos; C is selected on validation before test evaluation. This trains the head rather than fine-tuning the entire CNN.
 
-| Bộ phân loại | Accuracy test | Macro F1 test |
+| Classifier | Test accuracy | Test macro F1 |
 | --- | ---: | ---: |
-| MobileNetV3 + đầu đã train | 0,9329 | 0,9150 |
-| Baseline lớp phổ biến nhất | 0,1677 | 0,0410 |
+| MobileNetV3 + trained head | 0.9329 | 0.9150 |
+| Majority-class baseline | 0.1677 | 0.0410 |
 
-Không trùng product ID, hash pixel RGB hay perceptual hash bằng nhau giữa ba tập. Ảnh nằm cùng hàng với metadata ID trong Parquet; phần lớn không có tên file riêng nên không tuyên bố đã xác minh một phép join filename độc lập. Near-duplicate có hash khác vẫn có thể còn. Chưa kiểm tra trùng với tập ImageNet pretraining, chưa đánh giá có hệ thống trên ảnh tủ cá nhân.
+No product ID, exact RGB hash, or equal perceptual hash overlaps across splits. Image bytes and metadata share a Parquet row; most paths are null, so an independent filename-to-ID join was not verified. Near-duplicates with different hashes may remain. ImageNet pretraining overlap and performance on independent personal photos were not evaluated.
 
-Đây là **accuracy nhận diện loại món**, không phải độ đúng của outfit hoặc xác suất mặc đẹp. Ảnh nguồn nhỏ, thường 60×80, nền studio; kết quả trên ảnh điện thoại có thể thấp hơn. Màu được lấy từ tiền cảnh GrabCut và palette, không phải nhãn màu do CNN được train; nếu tách vùng không đạt, app yêu cầu chọn màu tay. Vùng tiền cảnh có thể chứa người/nền nên luôn cho sửa.
+These are category recognition metrics, not outfit compatibility accuracy. Source photos are small studio images, often 60×80 pixels; phone-photo results may be worse. Colors come separately from GrabCut and palette matching, not the trained classification head. Masks may contain skin, people, or background; review them. The Other class does not guarantee detection of every unsupported image. Model scores are uncalibrated.
 
-Xem [báo cáo CV](docs/VISION_REPORT.md), [metric JSON](docs/vision-report.json) và artifact `artifacts/vision-v1/`. Điểm model hiển thị chưa hiệu chuẩn; lớp “khác” không bảo đảm phát hiện mọi loại ảnh ngoài phân phối.
+See the [vision report](docs/VISION_REPORT.md), [JSON metrics](docs/vision-report.json), and `artifacts/vision-v1/`.
 
-## Train lại bằng CPU
+## Reproduce training
 
 ```bash
 source .venv/bin/activate
 python -m scripts.train_vision --download --per-class 400
 ```
 
-Lần đầu tải hai shard khoảng 272 MB và trọng số MobileNet chính thức khoảng 10 MB. Kiểm tra nguồn/license, hash file, lỗi ảnh và trùng ảnh trước khi tách tập. Tập nhỏ được lấy mẫu bằng seed 42; váy và áo khoác có ít ảnh hơn các nhóm còn lại. Nếu đã có dữ liệu và backbone, bỏ `--download` để chạy offline.
+The first run downloads about 272 MB of shards and the official backbone. The pipeline checks source/license metadata, hashes, invalid photos, and duplicates before splitting. Seed 42 controls sampling; skirts and jackets have fewer available images. Omit `--download` when data and backbone are already present.
 
-Output gồm model head JSON, backbone được kiểm tra checksum (nạp bằng `weights_only=True`), manifest từng ảnh/split/hash, vector ảnh, report và một gallery test nhỏ. Không nạp pickle bất kỳ từ Internet. Model thiếu/lỗi → báo rõ và vẫn cho nhập thuộc tính tay; không giả lập dự đoán.
+Outputs include the JSON head, verified backbone loaded with `weights_only=True`, per-image split/hash manifest, embeddings, report, requirements lock, and held-out gallery. Arbitrary Internet pickle files are not loaded. Missing or invalid models produce explicit messages while manual entry stays available.
 
-Model phối đồ metadata đã có từ giai đoạn trước, train từ 11.645 outfit xthan Polyvore. Tái lập riêng bằng:
+The separate outfit metadata model was trained on **11,645 original xthan Polyvore outfits**:
 
 ```bash
 python -m scripts.train_metadata --download
 ```
 
-Nó học tên/loại món, chưa được train bằng nhãn compatibility ảnh thật. AUC cũ trên 3.144 mẫu gốc/thay một món là 0,5514 (baseline màu 0,5108), cải thiện nhẹ. Xem [báo cáo metadata](docs/TRAINING_REPORT.md). Fashion Product Images không có nhãn outfit, nên không dùng nó để tạo kết quả compatibility giả. Không coi các mẫu thay món là chắc chắn phối xấu.
+It learns names and categories, not image compatibility. Test AUC on 3,144 original/substituted examples is **0.5514**, versus **0.5108** for the offline color baseline: a small improvement. Substituted outfits are noisy contrastive labels, not proof that combinations look bad. Fashion Product Images has no outfit compatibility labels. See the [metadata report](docs/TRAINING_REPORT.md).
 
-## Điểm gợi ý và giới hạn
+## Ranking and limitations
 
-Baseline v2: màu 25, phong cách 25, hoàn cảnh theo phong cách 25, thời tiết 15, họa tiết 10. Nếu ưu tiên trung tính: màu 20 + trung tính 5. Không dùng hai thuộc tính đã bỏ. Khi chọn ML metadata: tối đa 60 điểm learned + 40 điểm baseline rồi trừ lịch sử/đa dạng. Context v2 được ghi trong tên engine để phân biệt với lịch sử cũ.
+Baseline weights: color 25, style 25, occasion from style 25, weather 15, pattern 10. Neutral preference uses color 20 + neutrals 5. Metadata ML combines up to 60 learned points and 40 baseline points before history/diversity penalties. Engine names record rule context version 2.
 
-Trùng outfit gần đây trừ 20, tỷ lệ món đã mặc trừ tối đa 10; có tùy chọn loại hẳn outfit đã mặc. Chọn tối đa 3 outfit bằng giảm trùng bộ đồ chính, phạt đa dạng tối đa 15. Chỉ đổi áo khoác không tính là outfit mới. Điểm có thể âm, chưa hiệu chuẩn và không đo vẻ đẹp khách quan.
+Exact recent outfit repeats lose 20 points; recently worn items lose up to 10. Recent outfits can be excluded entirely. Up to three distinct base outfits are selected with diversity penalties up to 15. Changing only the jacket does not create a new base outfit. Scores may be negative and are not calibrated measures of appearance. Search examines at most the first 50,000 combinations in ID order and reports when limited.
 
-Tìm kiếm giới hạn 50.000 tổ hợp đầu theo ID và báo khi chạm giới hạn. Nhãn thời tiết cho món do người dùng chọn, trống nghĩa chưa biết. Lọc cứng thời tiết cũng loại món chưa có nhãn. CV không đo chính xác độ ấm hay chống nước từ ảnh.
+There is no conversational agent, chatbot, dedicated multi-item semantic segmentation, or compatibility model trained on outfit images. Adding clothes does not require retraining a model or LLM.
 
-Chưa có AI agent, chatbot, ảnh đa món/segmentation ngữ nghĩa chuyên biệt hoặc model compatibility học từ ảnh outfit. Thêm quần áo mới không cần train lại model hoặc LLM. Phản hồi chỉ được lưu, chưa tự cập nhật trọng số.
-
-## Kiểm thử và dữ liệu cục bộ
+## Tests and local data
 
 ```bash
 python -m unittest discover -v
 ```
 
-Kiểm thử dùng DB/thư mục tạm, API mock; có kiểm tra ảnh thật từ tập test, nạp model offline, phân chia hash, tách màu tránh nền, luồng thêm ảnh → sửa thuộc tính → ID tự động → lưu, cấp ID đồng thời, ba thành phố, lỗi API, đồ đang giặt, thiếu món, mâu thuẫn và lịch sử. Chạy `scripts.download_models` trước để kiểm tra model ảnh. Kiểm thử tái tạo accuracy từ embedding cache chỉ chạy sau khi train lại và tạo cache; clone mới sẽ skip riêng kiểm thử đó. Cảnh báo `missing ScriptRunContext` từ Streamlit AppTest không phải lỗi test.
+Tests use isolated databases and mocked weather APIs. Coverage includes held-out photos, offline models, hash splits, foreground color extraction, photo review/save, concurrent IDs, three-city caching, API failures, availability, conflicts, and history. Run the model downloader before vision tests. Reconstructing test accuracy from cached embeddings is skipped on fresh clones until training generates that cache. AppTest may print harmless `missing ScriptRunContext` warnings.
 
-- `data/wardrobe.sqlite3`, `data/demo.sqlite3`: tủ và lịch sử.
-- `data/uploads/`: ảnh riêng. `data/raw/`: dataset công khai, tách riêng.
-- `artifacts/vision-v1/`: model ảnh và báo cáo; `artifacts/polyvore-metadata-v1/`: model phối đồ metadata.
-- `wardrobe/`: storage, models, generation, scoring, recommender, weather, vision và UI hỗ trợ.
-- `scripts/`: hai pipeline training tái lập.
+| Path | Contents |
+| --- | --- |
+| `data/wardrobe.sqlite3` | Personal wardrobe and history |
+| `data/demo.sqlite3` | Separate sample wardrobe and history |
+| `data/uploads/` | Personal photos |
+| `data/raw/` | Downloaded public datasets |
+| `artifacts/vision-v1/` | Vision model and reports |
+| `artifacts/polyvore-metadata-v1/` | Outfit metadata model and reports |
+| `wardrobe/` | Storage, models, ranking, weather, vision, and UI |
+| `scripts/` | Model downloader and training pipelines |
 
-Sao lưu bằng cách dừng app rồi copy toàn bộ `data/` (kể cả `-wal`/`-shm` nếu có) và `artifacts/`. Không chỉ copy SQLite trong lúc app đang ghi. `.gitignore` loại `.venv` và dữ liệu cá nhân khỏi Git.
+To back up, stop the app and copy the entire `data/` directory, including any `-wal`/`-shm` files, plus `artifacts/`. Do not copy only a live SQLite file while writes are in progress. Personal data, secrets, raw datasets, and virtual environments are excluded from Git.
 
-Có thể đổi `WARDROBE_DATA_DIR`, `WARDROBE_MODEL_DIR`, `WARDROBE_VISION_DIR`, `WARDROBE_TIMEZONE`. Mặc định ngày theo `Asia/Ho_Chi_Minh`. App bind `127.0.0.1`, dành cho một người trên máy; chưa có đăng nhập, đồng bộ hoặc phân quyền nhiều người.
+Configuration: `WARDROBE_DATA_DIR`, `WARDROBE_MODEL_DIR`, `WARDROBE_VISION_DIR`, and `WARDROBE_TIMEZONE`. Dates default to `Asia/Ho_Chi_Minh`. The app binds to `127.0.0.1` for one local user. Login, cloud sync, and multi-user access controls are not implemented. GitHub hosts the source code; it is not a deployed app.

@@ -23,12 +23,12 @@ MAX_MODEL_AGE = timedelta(hours=3)
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 WMO = {
-    0: "Quang đãng", 1: "Ít mây", 2: "Có mây", 3: "Nhiều mây", 45: "Sương mù", 48: "Sương mù đóng băng",
-    51: "Mưa phùn nhẹ", 53: "Mưa phùn", 55: "Mưa phùn dày", 56: "Mưa phùn đóng băng nhẹ", 57: "Mưa phùn đóng băng",
-    61: "Mưa nhẹ", 63: "Mưa vừa", 65: "Mưa lớn", 66: "Mưa đóng băng nhẹ", 67: "Mưa đóng băng",
-    71: "Tuyết nhẹ", 73: "Tuyết vừa", 75: "Tuyết dày", 77: "Tuyết hạt",
-    80: "Mưa rào nhẹ", 81: "Mưa rào", 82: "Mưa rào lớn", 85: "Tuyết rào nhẹ", 86: "Tuyết rào lớn",
-    95: "Dông", 96: "Dông kèm mưa đá nhẹ", 99: "Dông kèm mưa đá lớn",
+    0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Rime fog",
+    51: "Light drizzle", 53: "Moderate drizzle", 55: "Dense drizzle", 56: "Light freezing drizzle", 57: "Dense freezing drizzle",
+    61: "Light rain", 63: "Moderate rain", 65: "Heavy rain", 66: "Light freezing rain", 67: "Heavy freezing rain",
+    71: "Light snow", 73: "Moderate snow", 75: "Heavy snow", 77: "Snow grains",
+    80: "Light rain showers", 81: "Moderate rain showers", 82: "Violent rain showers", 85: "Light snow showers", 86: "Heavy snow showers",
+    95: "Thunderstorm", 96: "Thunderstorm with slight hail", 99: "Thunderstorm with heavy hail",
 }
 SNOW_CODES = {71, 73, 75, 77, 85, 86}
 RAIN_CODES = {51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99}
@@ -40,7 +40,7 @@ class WeatherError(ValueError):
 
 def number(value, low: float, high: float) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value) or not low <= value <= high:
-        raise WeatherError("API trả dữ liệu thiếu hoặc không hợp lệ. Hãy thử lại hoặc nhập thời tiết bằng tay.")
+        raise WeatherError("The API returned missing or invalid data. Retry or enter the weather manually.")
     return float(value)
 
 
@@ -57,9 +57,9 @@ class City:
 
     def __post_init__(self):
         if type(self.id) is not int or self.id <= 0 or not isinstance(self.name, str) or not self.name.strip():
-            raise WeatherError("API trả địa điểm không hợp lệ.")
+            raise WeatherError("The API returned an invalid location.")
         if not isinstance(self.country, str) or not isinstance(self.admin1, str):
-            raise WeatherError("API trả địa điểm không hợp lệ.")
+            raise WeatherError("The API returned an invalid location.")
         number(self.latitude, -90, 90)
         number(self.longitude, -180, 180)
 
@@ -121,32 +121,32 @@ def _get_json(endpoint: str, params: dict) -> dict:
         with urlopen(request, timeout=TIMEOUT_SECONDS, context=context) as response:
             raw = response.read(MAX_RESPONSE_BYTES + 1)
         if len(raw) > MAX_RESPONSE_BYTES:
-            raise WeatherError("Phản hồi thời tiết quá lớn. Hãy thử lại sau.")
+            raise WeatherError("The weather response is too large. Try again later.")
         payload = json.loads(raw)
         if not isinstance(payload, dict) or payload.get("error"):
-            raise WeatherError("Dịch vụ thời tiết trả lỗi. Hãy thử lại hoặc dùng nhập tay.")
+            raise WeatherError("The weather service returned an error. Retry or enter the weather manually.")
         return payload
     except HTTPError as error:
         error.close()
         if error.code == 429:
-            raise WeatherError("API đang giới hạn lượt gọi. Hãy đợi rồi thử lại, hoặc nhập thời tiết bằng tay.") from error
-        raise WeatherError(f"Không lấy được thời tiết (HTTP {error.code}). Hãy thử lại hoặc nhập tay.") from error
+            raise WeatherError("The API rate limit was reached. Wait and retry, or enter the weather manually.") from error
+        raise WeatherError(f"Could not fetch weather (HTTP {error.code}). Retry or enter the weather manually.") from error
     except (URLError, OSError, TimeoutError, HTTPException) as error:
-        raise WeatherError("Không kết nối được API thời tiết. Kiểm tra Internet hoặc chuyển sang nhập tay.") from error
+        raise WeatherError("Could not connect to the weather API. Check your Internet connection or use manual entry.") from error
     except (ValueError, UnicodeError) as error:
         if isinstance(error, WeatherError):
             raise
-        raise WeatherError("Không đọc được dữ liệu thời tiết từ API. Hãy thử lại hoặc nhập tay.") from error
+        raise WeatherError("Could not read weather data from the API. Retry or use manual entry.") from error
 
 
 def search_cities(query: str) -> list[City]:
     query = query.strip()
     if not 2 <= len(query) <= 100:
-        raise WeatherError("Tên thành phố cần từ 2 đến 100 ký tự.")
-    payload = _get_json(GEOCODING_URL, {"name": query, "count": 5, "language": "vi", "format": "json"})
+        raise WeatherError("City names must contain 2–100 characters.")
+    payload = _get_json(GEOCODING_URL, {"name": query, "count": 5, "language": "en", "format": "json"})
     results = payload.get("results", [])
     if not isinstance(results, list):
-        raise WeatherError("API trả danh sách địa điểm không hợp lệ.")
+        raise WeatherError("The API returned an invalid location list.")
     cities = []
     try:
         for row in results:
@@ -154,7 +154,7 @@ def search_cities(query: str) -> list[City]:
             if city not in cities:
                 cities.append(city)
     except (KeyError, TypeError) as error:
-        raise WeatherError("API trả địa điểm thiếu thông tin. Hãy tìm lại bằng tên thành phố khác.") from error
+        raise WeatherError("The API returned incomplete location details. Try another city name.") from error
     return cities
 
 
@@ -167,12 +167,12 @@ def automatic_weather() -> CurrentWeather:
     payload = _get_json("https://ipwho.is/", {
         "fields": "success,message,city,country,region,latitude,longitude"})
     if payload.get("success") is not True:
-        raise WeatherError("Chưa xác định được vị trí từ IP. Có thể thử lại hoặc chọn địa điểm khác.")
+        raise WeatherError("Could not determine the approximate IP location. Retry or select another location.")
     try:
         city = City(1, payload["city"], payload["latitude"], payload["longitude"],
-                    payload.get("country", ""), payload.get("region", ""), "ipwho.is · IP gần đúng")
+                    payload.get("country", ""), payload.get("region", ""), "ipwho.is · approximate IP location")
     except (KeyError, TypeError) as error:
-        raise WeatherError("API vị trí thiếu thông tin thành phố. Hãy thử lại hoặc chọn địa điểm khác.") from error
+        raise WeatherError("The location API returned incomplete city details. Retry or select another location.") from error
     return current_weather(city)
 
 
@@ -190,13 +190,13 @@ def parse_current(payload: dict, city: City, now: datetime | None = None) -> Cur
         units = payload["current_units"]
         if (units["temperature_2m"] != "°C" or units["apparent_temperature"] != "°C"
                 or units["precipitation"] != "mm" or units["time"] != "unixtime"):
-            raise WeatherError("Đơn vị API khác với °C/mm yêu cầu; chưa dùng dữ liệu này để gợi ý.")
+            raise WeatherError("The API units do not match the requested °C/mm. This reading cannot be used for recommendations.")
         code = current["weather_code"]
         if type(code) is not int or code not in WMO:
-            raise WeatherError("Mã thời tiết chưa được hỗ trợ. Hãy nhập thời tiết bằng tay.")
+            raise WeatherError("Unsupported weather code. Enter the weather manually.")
         interval = current["interval"]
         if type(interval) is not int or not 0 < interval <= 3600:
-            raise WeatherError("Khoảng thời gian dữ liệu API không hợp lệ.")
+            raise WeatherError("Invalid API weather interval.")
         stamp = number(current["time"], 0, 32_503_680_000)
         observed = datetime.fromtimestamp(stamp, timezone.utc)
         zone_name = payload["timezone"]
@@ -205,9 +205,9 @@ def parse_current(payload: dict, city: City, now: datetime | None = None) -> Cur
             number(current["apparent_temperature"], -150, 100), number(current["precipitation"], 0, 1000),
             code, interval, observed, now, zone_name)
         if not reading.is_fresh(now):
-            raise WeatherError("Dữ liệu thời tiết API đã quá cũ hoặc thời điểm không hợp lệ. Hãy thử lại hoặc nhập tay.")
+            raise WeatherError("The API weather data is too old or has an invalid timestamp. Retry or use manual entry.")
         return reading
     except (KeyError, TypeError, OverflowError, ZoneInfoNotFoundError, ValueError) as error:
         if isinstance(error, WeatherError):
             raise
-        raise WeatherError("API trả dữ liệu thời tiết thiếu hoặc không hợp lệ. Hãy thử lại hoặc nhập tay.") from error
+        raise WeatherError("The API returned missing or invalid weather data. Retry or use manual entry.") from error

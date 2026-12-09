@@ -17,67 +17,67 @@ def load_model(path: str, modified_ns: int) -> TrainedScorer:
 def available_model(directory: Path):
     path = directory / "model.json"
     if not path.is_file():
-        return None, "Chưa có model artifact. Chạy pipeline training trước khi chọn ML."
+        return None, "No model artifact found. Run the training pipeline before selecting ML."
     try:
         return load_model(str(path), path.stat().st_mtime_ns), None
     except (OSError, ValueError, KeyError, ImportError) as error:
-        return None, f"Không nạp được model; đang dùng baseline. Chi tiết: {error}"
+        return None, f"Could not load the model; using the baseline. Details: {error}"
 
 
 def model_test_page(repo, directory: Path, model, render_item, show_title=True):
     if show_title:
-        st.title("Thử model ML")
+        st.title("Test AI")
     if model is None:
-        st.info("Chưa có model nạp thành công. Xem hướng dẫn training trong README.")
+        st.info("No model is loaded. See the training instructions in the README.")
         return
-    st.success(f"Model đã train thật: {model.name}")
-    st.caption("Bộ xếp hạng outfit này học tên và loại món đồ trong Polyvore. Nhận diện ảnh là model CV riêng ở tab Nhận diện ảnh thật; không dùng accuracy nhận diện để đánh giá độ hợp outfit.")
+    st.success(f"Trained model: {model.name}")
+    st.caption("This outfit ranker learns from Polyvore item names and categories. A separate computer vision model handles image recognition. Classification accuracy does not measure outfit compatibility.")
     report_path = directory / "report.json"
     try:
         report = json.loads(report_path.read_text())
     except (OSError, ValueError):
-        st.warning("Không đọc được báo cáo đánh giá; không hiển thị metric ước đoán.")
+        st.warning("Could not read the evaluation report. Estimated metrics are not shown.")
         report = None
     if report:
         metadata = report["metadata"]
-        st.write(f"Đã train trên **{metadata['train_positive_outfits']:,} outfit gốc**, tổng **{metadata['train_examples']:,} mẫu** gồm các mẫu thay một món cùng loại. Validation/test giữ riêng, không trùng item ID theo kiểm tra metadata.")
+        st.write(f"Trained on **{metadata['train_positive_outfits']:,} original outfits**, with **{metadata['train_examples']:,} total examples** including same-category substitutions. Validation and test sets are held out, with no overlapping item IDs in the metadata audit.")
         official = report["official_compatibility_subset"]
         fitb = report["official_fitb_subset"]
         rows = []
         contrastive = report["contrastive_evaluation"]["test"]
         if contrastive["n"] and contrastive["model_auc"] is not None:
-            rows.append({"Bài đánh giá": "AUC · outfit gốc / thay một món · test giữ riêng",
-                         "Số câu": contrastive["n"], "Model": round(contrastive["model_auc"], 4), "Baseline màu": round(contrastive["baseline_color_auc"], 4)})
+            rows.append({"Evaluation": "AUC · original / substituted outfits · held-out test",
+                         "Examples": contrastive["n"], "Model": round(contrastive["model_auc"], 4), "Color baseline": round(contrastive["baseline_color_auc"], 4)})
         if official["n"] and official["model_auc"] is not None:
-            rows.append({"Bài đánh giá": "Compatibility AUC · tập con benchmark chính thức",
-                         "Số câu": official["n"], "Model": round(official["model_auc"], 4), "Baseline màu": round(official["baseline_color_auc"], 4)})
+            rows.append({"Evaluation": "Compatibility AUC · official benchmark subset",
+                         "Examples": official["n"], "Model": round(official["model_auc"], 4), "Color baseline": round(official["baseline_color_auc"], 4)})
         if fitb["retained"]:
-            rows.append({"Bài đánh giá": "Chọn món còn thiếu · accuracy · tập con chính thức",
-                         "Số câu": fitb["retained"], "Model": round(fitb["model_accuracy"], 4), "Baseline màu": round(fitb["baseline_color_accuracy"], 4)})
+            rows.append({"Evaluation": "Fill-in-the-blank accuracy · official subset",
+                         "Examples": fitb["retained"], "Model": round(fitb["model_accuracy"], 4), "Color baseline": round(fitb["baseline_color_accuracy"], 4)})
         if rows:
             st.table(rows)
         if not fitb["retained"]:
-            st.info("Chưa có điểm chọn món còn thiếu (FITB): không câu hỏi nào giữ đủ mọi lựa chọn sau bộ lọc loại đồ hiện tại. Không tạo số accuracy thay thế.")
-        st.caption("Chỉ giữ câu hỏi mà mọi món thuộc loại app hỗ trợ và tạo outfit hợp lệ; không bỏ phụ kiện khỏi câu hỏi rồi giữ nhãn cũ. Đây là kết quả tập con, không phải điểm toàn bộ Polyvore. Baseline offline chỉ dùng màu thật sự xuất hiện trong tên món, khác baseline UI đầy đủ.")
+            st.info("FITB accuracy is unavailable: no question retains all options after category filtering. No replacement accuracy is reported.")
+        st.caption("Only questions whose items are all supported and form valid outfits are retained. Accessories are not removed while keeping the original label. These are subset results. The offline color baseline differs from the full app baseline.")
         if official["n"] < 100:
-            st.caption(f"Tập con chính thức chỉ có {official['n']} câu, quá nhỏ để kết luận mạnh. Hãy ưu tiên xem cả kết quả test gốc/thay một món và kiểm tra outfit thực tế.")
-        st.warning("Nhãn incompatibility có thể chứa tổ hợp vẫn phối được. Metric không chứng minh model biết gu cá nhân hoặc đánh giá khách quan ‘mặc đẹp’. Điểm trong app còn kết hợp quy tắc hoàn cảnh/thời tiết.")
-        with st.expander("Xem audit, cấu hình và kết quả đầy đủ"):
+            st.caption(f"The official subset has only {official['n']} examples, too few for strong conclusions. Also review the original/substituted test results and inspect real outfits.")
+        st.warning("Incompatibility labels may include wearable combinations. Metrics do not show that the model understands personal taste or objectively measures appearance. App scores also include occasion and weather rules.")
+        with st.expander("View the full audit, configuration, and results"):
             st.json(report)
-    st.subheader("Thử với đồ trong tủ của bạn")
+    st.subheader("Test your own wardrobe")
     items = repo.list_items()
     if not items:
-        st.info("Mở Tủ đồ → Thêm món để tải ảnh và nhập thuộc tính, hoặc chuyển sang Demo giả lập.")
+        st.info("Open Wardrobe → Add item to upload a photo and review its details, or choose Sample wardrobe.")
     else:
         by_id = {item.id: item for item in items}
         with st.form("test-my-outfit"):
-            ids = st.multiselect("Các món muốn kiểm tra", list(by_id), format_func=lambda key: f"{key} · {by_id[key].name}")
-            if st.form_submit_button("So sánh model với baseline"):
+            ids = st.multiselect("Items to evaluate", list(by_id), format_func=lambda key: f"{key} · {by_id[key].name}")
+            if st.form_submit_button("Compare model and baseline"):
                 outfit = tuple(by_id[key] for key in ids)
                 if not valid_structure(outfit):
-                    st.error("Chọn áo + quần/váy + giày, hoặc đầm + giày; có thể thêm một áo khoác.")
+                    st.error("Select a top, pants or skirt, and shoes, or a dress and shoes. You may add one jacket.")
                 elif any(item.status != "clean" for item in outfit):
-                    st.error("Có món đang giặt/không khả dụng. Chỉ kiểm tra outfit đang có thể mặc.")
+                    st.error("Some items are in the laundry or unavailable. Only ready-to-wear outfits can be evaluated.")
                 else:
                     for column, item in zip(st.columns(len(outfit)), outfit):
                         with column:
@@ -85,16 +85,16 @@ def model_test_page(repo, directory: Path, model, render_item, show_title=True):
                     request = Request()
                     learned = model.score(outfit, request)
                     baseline = BaselineScorer().score(outfit, request)
-                    st.table([{"Bộ chấm": model.name, "Điểm ưu tiên": round(learned.total, 1)},
-                              {"Bộ chấm": "Baseline quy tắc", "Điểm ưu tiên": round(baseline.total, 1)}])
-                    st.caption("Hai thang điểm chưa hiệu chuẩn để so độ đẹp với nhau. Đây là kiểm tra từng outfit, chưa trừ lặp lịch sử/đa dạng và chưa áp dụng thời tiết. Hãy dùng trang Phối đồ để thử xếp hạng thật.")
+                    st.table([{"Scorer": model.name, "Ranking score": round(learned.total, 1)},
+                              {"Scorer": "Rules baseline", "Ranking score": round(baseline.total, 1)}])
+                    st.caption("These scores are uncalibrated. This compares individual outfits without history or diversity penalties and without weather. Use Outfits to test the full ranking process.")
     examples_path = directory / "examples.json"
     if examples_path.is_file():
-        st.subheader("Xem mẫu test từ dữ liệu thật")
+        st.subheader("Explore real held-out examples")
         examples = json.loads(examples_path.read_text())
         if examples:
-            index = st.selectbox("Mẫu test giữ riêng", range(len(examples)), format_func=lambda index: f"Mẫu {index + 1}")
+            index = st.selectbox("Held-out test example", range(len(examples)), format_func=lambda index: f"Example {index + 1}")
             sample = examples[index]
-            st.table([{"Loại": item["category"], "Tên từ Polyvore": item["name"]} for item in sample["items"]])
-            st.write("Nhãn nguồn: " + ("outfit tương thích theo dataset" if sample["source_label"] else "outfit đối chiếu không tương thích theo dataset (nhãn có nhiễu)"))
-            st.caption(f"Margin model: {sample['model_margin']:.3f} · baseline màu: {sample['baseline_color_score']:.3f}. Đây là metadata thật; nguồn này không kèm ảnh tải được.")
+            st.table([{"Category": item["category"], "Polyvore name": item["name"]} for item in sample["items"]])
+            st.write("Source label: " + ("compatible outfit according to the dataset" if sample["source_label"] else "contrasting outfit labeled incompatible by the dataset (noisy label)"))
+            st.caption(f"Model margin: {sample['model_margin']:.3f} · color baseline: {sample['baseline_color_score']:.3f}. This is real metadata; downloadable images are not included with this source.")

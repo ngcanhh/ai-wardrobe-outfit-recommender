@@ -11,8 +11,8 @@ DAY = date(2026, 11, 14)
 
 
 def small_closet():
-    return [Item("A01", "Áo trắng", "top", "white"), Item("Q01", "Quần đen", "pants", "black"),
-            Item("G01", "Giày trắng", "shoes", "white")]
+    return [Item("A01", "White top", "top", "white"), Item("Q01", "Black pants", "pants", "black"),
+            Item("G01", "White shoes", "shoes", "white")]
 
 
 class RecommendationTests(TestCase):
@@ -33,10 +33,10 @@ class RecommendationTests(TestCase):
         items[0] = replace(items[0], status="laundry")
         result = recommend(items, Request(), today=DAY)
         self.assertFalse(result.outfits)
-        self.assertIn("Không tạo được", result.messages[0])
+        self.assertIn("No valid outfit", result.messages[0])
 
     def test_dress_and_shoes_suffice_without_top_or_bottom(self):
-        items = [Item("D01", "Đầm", "dress", "red"), small_closet()[-1]]
+        items = [Item("D01", "Dress", "dress", "red"), small_closet()[-1]]
         result = recommend(items, Request(), today=DAY)
         self.assertEqual(len(result.outfits), 1)
         self.assertEqual(result.outfits[0].signature, ("D01", "G01"))
@@ -44,7 +44,7 @@ class RecommendationTests(TestCase):
     def test_missing_shoes_is_explained(self):
         result = recommend(small_closet()[:-1], Request(), today=DAY)
         self.assertFalse(result.outfits)
-        self.assertIn("thiếu giày", result.messages[0])
+        self.assertIn("missing shoes", result.messages[0])
 
     def test_empty_wardrobe_does_not_invent_items(self):
         result = recommend([], Request(), today=DAY)
@@ -93,14 +93,14 @@ class RecommendationTests(TestCase):
         self.assertEqual(len(result.outfits), 1)
 
     def test_jacket_only_variations_do_not_fill_three_slots(self):
-        items = small_closet() + [Item("K01", "Khoác", "jacket", "black"), Item("K02", "Khoác 2", "jacket", "white")]
+        items = small_closet() + [Item("K01", "Jacket", "jacket", "black"), Item("K02", "Jacket 2", "jacket", "white")]
         result = recommend(items, Request(layer_mode="optional"), today=DAY)
         self.assertEqual(len(result.outfits), 1)
 
     def test_required_layer_is_not_dropped_when_missing(self):
         result = recommend(small_closet(), Request(layer_mode="required"), today=DAY)
         self.assertFalse(result.outfits)
-        self.assertIn("thiếu áo khoác", result.messages[0])
+        self.assertIn("missing a jacket", result.messages[0])
 
     def test_recent_penalty_and_hard_repeat_filter(self):
         items = small_closet()
@@ -110,7 +110,7 @@ class RecommendationTests(TestCase):
         self.assertAlmostEqual(plain.score - penalized.score, 30)
         blocked = recommend(items, Request(avoid_recent=True), history, today=DAY)
         self.assertFalse(blocked.outfits)
-        self.assertIn("đều đã mặc", blocked.messages[0])
+        self.assertIn("already worn", blocked.messages[0])
 
     def test_history_window_inclusive_and_ignores_future(self):
         items = small_closet()
@@ -142,9 +142,9 @@ class RecommendationTests(TestCase):
         with patch("wardrobe.recommender.MAX_CANDIDATES", 2):
             result = recommend(demo_items(), Request(), today=DAY)
         self.assertEqual(result.candidate_count, 2)
-        self.assertTrue(any("chỉ xét" in message for message in result.messages))
+        self.assertTrue(any("only the first" in message for message in result.messages))
 
     def test_duplicate_ids_are_rejected(self):
         result = recommend(small_closet() + [small_closet()[0]], Request(), today=DAY)
         self.assertFalse(result.outfits)
-        self.assertIn("ID trùng", result.messages[0])
+        self.assertIn("duplicate IDs", result.messages[0])

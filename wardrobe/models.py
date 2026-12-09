@@ -26,22 +26,22 @@ class Item:
 
     def __post_init__(self):
         if not re.fullmatch(r"[A-Z0-9][A-Z0-9_-]{0,31}", self.id):
-            raise ValueError("ID phải gồm 1–32 ký tự A–Z, 0–9, dấu _ hoặc -; bắt đầu bằng chữ/số.")
+            raise ValueError("IDs must contain 1–32 characters: A–Z, 0–9, _ or -, starting with a letter or number.")
         if not self.name.strip() or len(self.name) > 120:
-            raise ValueError("Tên phải có 1–120 ký tự.")
-        for value, choices, label in ((self.category, CATEGORIES, "Loại đồ"), (self.primary_color, COLORS, "Màu"), (self.pattern, PATTERNS, "Họa tiết"), (self.fit, FITS, "Kiểu dáng"), (self.status, STATUSES, "Trạng thái")):
+            raise ValueError("Item names must contain 1–120 characters.")
+        for value, choices, label in ((self.category, CATEGORIES, "Category"), (self.primary_color, COLORS, "Color"), (self.pattern, PATTERNS, "Pattern"), (self.fit, FITS, "Fit"), (self.status, STATUSES, "Status")):
             if value not in choices:
-                raise ValueError(f"{label} không hợp lệ.")
+                raise ValueError(f"Invalid {label.lower()}.")
         if self.secondary_color is not None and self.secondary_color not in COLORS:
-            raise ValueError("Màu phụ không hợp lệ.")
+            raise ValueError("Invalid secondary color.")
         if not self.styles or not set(self.styles) <= STYLES.keys():
-            raise ValueError("Cần chọn ít nhất một phong cách hợp lệ.")
+            raise ValueError("Select at least one valid style.")
         if not set(self.weather) <= WEATHERS.keys():
-            raise ValueError("Thời tiết không hợp lệ.")
+            raise ValueError("Invalid weather tag.")
         if type(self.formality) is not int or not 1 <= self.formality <= 5:
-            raise ValueError("Độ trang trọng phải từ 1 đến 5.")
+            raise ValueError("Legacy formality must be between 1 and 5.")
         if self.image_name and not re.fullmatch(r"[0-9a-f]{64}\.jpg", self.image_name):
-            raise ValueError("Tên ảnh lưu trữ không hợp lệ.")
+            raise ValueError("Invalid stored image filename.")
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -73,15 +73,15 @@ class Request:
 
     def __post_init__(self):
         if self.occasion not in OCCASIONS or self.weather is not None and self.weather not in WEATHERS:
-            raise ValueError("Hoàn cảnh hoặc thời tiết không hợp lệ.")
+            raise ValueError("Invalid occasion or weather.")
         if self.desired_style is not None and self.desired_style not in STYLES:
-            raise ValueError("Phong cách không hợp lệ.")
+            raise ValueError("Invalid style.")
         if self.silhouette not in {"any", "separates", "dress"} or self.layer_mode not in {"none", "optional", "required"}:
-            raise ValueError("Cấu trúc outfit không hợp lệ.")
+            raise ValueError("Invalid outfit structure.")
         if not 1 <= self.limit <= 3 or not 1 <= self.recent_days <= 90:
-            raise ValueError("Chọn 1–3 outfit và khoảng lịch sử 1–90 ngày.")
+            raise ValueError("Choose 1–3 outfits and a history window of 1–90 days.")
         if self.strict_weather and self.weather is None:
-            raise ValueError("Cần chọn thời tiết trước khi bật lọc thời tiết bắt buộc.")
+            raise ValueError("Select weather before requiring matching weather tags.")
 
 
 @dataclass(frozen=True)

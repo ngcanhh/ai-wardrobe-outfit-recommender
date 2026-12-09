@@ -8,7 +8,7 @@ from wardrobe.weather import (City, WeatherError, _get_json, current_weather,
                               automatic_weather, parse_current, search_cities, weather_tag)
 
 NOW = datetime(2026, 11, 14, 0, 0, tzinfo=timezone.utc)
-CITY = City(1581130, "Hà Nội", 21.0245, 105.8412, "Việt Nam", "Hà Nội")
+CITY = City(1581130, "Hanoi", 21.0245, 105.8412, "Vietnam", "Hanoi")
 
 
 def payload(now=NOW):
@@ -26,7 +26,7 @@ class WeatherTests(TestCase):
         automatic_weather()
         city = forecast.call_args.args[0]
         self.assertEqual(city.latitude, 21.02)
-        self.assertEqual(city.location_source, "ipwho.is · IP gần đúng")
+        self.assertEqual(city.location_source, "ipwho.is · approximate IP location")
         self.assertNotIn("ip", fetch.call_args.args[1]["fields"].split(","))
         fetch.return_value = {"success": False, "message": "rate limit"}
         with self.assertRaises(WeatherError):
@@ -45,7 +45,7 @@ class WeatherTests(TestCase):
         self.assertEqual(reading.tag, "hot")
         self.assertEqual(reading.observed_at, NOW)
         self.assertEqual(reading.context()["source"], "Open-Meteo")
-        self.assertEqual(reading.context()["location"], "Hà Nội, Việt Nam")
+        self.assertEqual(reading.context()["location"], "Hanoi, Vietnam")
         self.assertTrue(reading.is_fresh(NOW + timedelta(minutes=30)))
         self.assertFalse(reading.is_fresh(NOW + timedelta(minutes=31)))
 
@@ -71,11 +71,12 @@ class WeatherTests(TestCase):
     @patch("wardrobe.weather._get_json")
     def test_geocoding_preserves_choices_and_handles_no_matches(self, fetch):
         fetch.return_value = {"results": [dict(id=CITY.id, name=CITY.name, latitude=CITY.latitude, longitude=CITY.longitude, country=CITY.country)]}
-        cities = search_cities("Hà Nội")
+        cities = search_cities("Hanoi")
         self.assertEqual(cities[0].id, CITY.id)
-        self.assertEqual(fetch.call_args.args[1]["name"], "Hà Nội")
+        self.assertEqual(fetch.call_args.args[1]["name"], "Hanoi")
+        self.assertEqual(fetch.call_args.args[1]["language"], "en")
         fetch.return_value = {}
-        self.assertEqual(search_cities("Không có thành phố"), [])
+        self.assertEqual(search_cities("Unknown city"), [])
         fetch.return_value = {"results": [{"name": "Missing ID"}]}
         with self.assertRaises(WeatherError):
             search_cities("example")
@@ -105,7 +106,7 @@ class WeatherTests(TestCase):
 
     @patch("wardrobe.weather.urlopen")
     def test_http_rate_limits_and_connection_errors(self, open_url):
-        for error, expected in ((HTTPError("url", 429, "busy", {}, None), "giới hạn"),
+        for error, expected in ((HTTPError("url", 429, "busy", {}, None), "rate limit"),
                                 (URLError("offline"), "Internet"), (TimeoutError(), "Internet")):
             with self.subTest(error=error), self.assertRaisesRegex(WeatherError, expected):
                 open_url.side_effect = error

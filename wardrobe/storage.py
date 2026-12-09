@@ -62,14 +62,14 @@ class Repository:
             with self.connect() as db:
                 db.execute("INSERT INTO items VALUES (?, ?, ?, ?)", (item.id, encode(item.to_dict()), now, now))
         except sqlite3.IntegrityError as error:
-            raise ValueError(f"ID {item.id} đã tồn tại. Hãy dùng ID khác.") from error
+            raise ValueError(f"ID {item.id} already exists. Use a different ID.") from error
 
     def add_item_auto(self, attributes: dict) -> Item:
         """Allocate an immutable, non-reused readable ID and insert atomically."""
         prefixes = {"top": "A", "pants": "Q", "skirt": "V", "dress": "D", "shoes": "G", "jacket": "K"}
         prefix = prefixes.get(attributes.get("category"))
         if not prefix:
-            raise ValueError("Cần chọn loại quần áo trước khi lưu.")
+            raise ValueError("Select a clothing category before saving.")
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             setting = "id_sequence:" + prefix
@@ -95,7 +95,7 @@ class Repository:
             cursor = db.execute("UPDATE items SET payload=?, updated_at=? WHERE id=?",
                                 (encode(item.to_dict()), datetime.now(timezone.utc).isoformat(), item.id))
             if cursor.rowcount != 1:
-                raise ValueError("Món đồ không còn trong tủ. Hãy tải lại trang.")
+                raise ValueError("This item is no longer in your wardrobe. Reload the page.")
 
     def delete_item(self, item_id: str):
         with self.connect() as db:
@@ -113,19 +113,19 @@ class Repository:
     @staticmethod
     def validate_log(feedback: int | None, worn_on: date | None, note: str):
         if feedback not in (None, -1, 0, 1):
-            raise ValueError("Phản hồi không hợp lệ.")
+            raise ValueError("Invalid feedback.")
         if worn_on and worn_on > today():
-            raise ValueError("Ngày đã mặc không được ở tương lai.")
+            raise ValueError("The wear date cannot be in the future.")
         if len(note) > 2000:
-            raise ValueError("Ghi chú tối đa 2.000 ký tự.")
+            raise ValueError("Notes must be at most 2,000 characters.")
 
     def save_log(self, outfit: Recommendation, request: Request, feedback: int | None = None,
                  note: str = "", worn_on: date | None = None, token: str | None = None) -> str:
         self.validate_log(feedback, worn_on, note)
         if feedback is None and not note.strip() and worn_on is None:
-            raise ValueError("Hãy chọn phản hồi, ghi chú hoặc đánh dấu đã mặc trước khi lưu.")
+            raise ValueError("Add feedback, a note, or a wear date before saving.")
         if not valid_structure(outfit.items):
-            raise ValueError("Cấu trúc outfit không hợp lệ.")
+            raise ValueError("Invalid outfit structure.")
         log_id = uuid4().hex
         try:
             with self.connect() as db:
@@ -134,14 +134,14 @@ class Repository:
                 for item in outfit.items:
                     row = db.execute("SELECT payload FROM items WHERE id=?", (item.id,)).fetchone()
                     if not row or Item.from_dict(json.loads(row["payload"])) != item or item.status != "clean":
-                        raise ValueError("Tủ đồ đã thay đổi hoặc có món không còn khả dụng. Hãy tạo gợi ý mới.")
+                        raise ValueError("Your wardrobe changed or an item is no longer available. Generate new recommendations.")
                 db.execute("""INSERT INTO logs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", (
                     log_id, token or uuid4().hex, encode(outfit.signature),
                     encode([item.to_dict() for item in outfit.items]), encode(asdict(request)), outfit.score,
                     encode(outfit.components), encode(outfit.reasons), outfit.engine,
                     datetime.now(timezone.utc).isoformat(), worn_on.isoformat() if worn_on else None, feedback, note.strip()))
         except sqlite3.IntegrityError as error:
-            raise ValueError("Outfit này đã được lưu, hoặc đã được đánh dấu mặc trong cùng ngày. Hãy sửa tại Lịch sử.") from error
+            raise ValueError("This outfit was already saved or marked as worn on this date. Edit the record in History.") from error
         return log_id
 
     def list_logs(self) -> list[dict]:
@@ -169,9 +169,9 @@ class Repository:
                 cursor = db.execute("UPDATE logs SET feedback=?, note=?, worn_on=? WHERE id=?",
                                     (feedback, note.strip(), worn_on.isoformat() if worn_on else None, log_id))
                 if cursor.rowcount != 1:
-                    raise ValueError("Bản ghi lịch sử không còn tồn tại.")
+                    raise ValueError("This history record no longer exists.")
         except sqlite3.IntegrityError as error:
-            raise ValueError("Outfit đã có bản ghi mặc trong ngày này.") from error
+            raise ValueError("This outfit already has a wear record for this date.") from error
 
     def delete_log(self, log_id: str):
         with self.connect() as db:

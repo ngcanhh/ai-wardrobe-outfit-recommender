@@ -64,7 +64,7 @@ def foreground_colors(image: Image.Image):
     rgb = np.asarray(ImageOps.contain(image.convert("RGB"), (320, 320)))
     height, width = rgb.shape[:2]
     if min(height, width) < 24:
-        return None, None, None, None, "Ảnh quá nhỏ để tách vùng lấy màu. Hãy tự chọn màu."
+        return None, None, None, None, "This photo is too small for foreground color extraction. Choose the color manually."
     bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
     mask = np.zeros((height, width), dtype=np.uint8)
     margin_x, margin_y = max(1, width // 25), max(1, height // 25)
@@ -96,7 +96,7 @@ def foreground_colors(image: Image.Image):
         Image.fromarray(preview).save(buffer, format="JPEG", quality=85)
         return primary, secondary, fraction, buffer.getvalue(), None
     except (cv2.error, ValueError):
-        return None, None, None, None, "Chưa tách được vùng quần áo tin cậy; không lấy màu toàn nền. Hãy chọn màu bằng tay."
+        return None, None, None, None, "Could not isolate a reliable foreground region. Choose the color manually."
 
 
 class VisionModel:
@@ -105,17 +105,17 @@ class VisionModel:
         payload = json.loads((directory / "model.json").read_text())
         self.fingerprint = sha256((directory / "model.json").read_bytes()).hexdigest()
         if payload.get("feature_version") != VISION_VERSION:
-            raise ValueError("Model ảnh không đúng phiên bản xử lý.")
+            raise ValueError("The vision model preprocessing version does not match.")
         checkpoint = directory / "backbone.pth"
         if sha256(checkpoint.read_bytes()).hexdigest() != payload["backbone_sha256"]:
-            raise ValueError("Checksum backbone không khớp; chưa chạy nhận diện ảnh.")
+            raise ValueError("Backbone checksum mismatch. Image recognition is unavailable.")
         self.classes = tuple(payload["classes"])
         self.weights = np.array(payload["weights"], dtype=float)
         self.intercept = np.array(payload["intercept"], dtype=float)
         if (self.weights.shape != (len(self.classes), 576) or self.intercept.shape != (len(self.classes),)
                 or not np.isfinite(self.weights).all() or not np.isfinite(self.intercept).all()
                 or set(self.classes) != {"top", "pants", "skirt", "dress", "shoes", "jacket", "other"}):
-            raise ValueError("Trọng số hoặc nhãn model ảnh không hợp lệ.")
+            raise ValueError("Invalid vision model weights or labels.")
         self.model_id = payload["model_id"]
         self.backbone = build_backbone(checkpoint)
 
@@ -127,8 +127,8 @@ class VisionModel:
         order = np.argsort(-scores)
         primary, secondary, fraction, preview, warning = foreground_colors(image)
         if self.classes[order[0]] == "other":
-            warning = "Model cho rằng ảnh không thuộc sáu loại đồ được hỗ trợ. Hãy kiểm tra hoặc dùng ảnh khác."
+            warning = "The model predicts an unsupported item. Review the result or try another photo."
         elif scores[order[0]] < 0.55:
-            warning = "Model còn phân vân giữa các loại đồ. Hãy tự kiểm tra loại trước khi lưu."
+            warning = "The category prediction is uncertain. Review the category before saving."
         return VisionPrediction(self.classes[order[0]], tuple((self.classes[i], float(scores[i])) for i in order[:3]),
                                 primary, secondary, fraction, preview, warning, self.model_id)
